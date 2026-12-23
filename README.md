@@ -1,10 +1,10 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.1** · cập nhật 23/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.2** · cập nhật 23/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và đối tác dùng app mobile.
 
-> Bản 0.1 chạy bằng **dữ liệu mẫu**, chưa có đăng nhập và chưa nối backend. Duyệt hoặc từ chối chỉ đổi trong bộ nhớ, tải lại trang là về ban đầu.
+> Bản 0.2 chạy bằng **dữ liệu mẫu**, chưa có đăng nhập và chưa nối backend. Duyệt hoặc từ chối chỉ đổi trong bộ nhớ, tải lại trang là về ban đầu.
 
 ## Chạy
 
@@ -50,7 +50,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.4, mục 6.2, 7.7 và 9.2.
 | `src/drones/sample.ts` | Dữ liệu mẫu |
 | `src/drones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu drone |
 | `src/drones/airframe.ts` | Dựng mô hình drone 3D |
-| `src/styles.css` | Màu, chữ, bố cục. Đổi màu ở khối `:root` |
+| `src/styles.css` | Màu, chữ, bố cục. Đổi màu ở khối `:root` (nền sáng) và `.detail` (khung tối) |
 
 ## Nối API
 
@@ -66,3 +66,4 @@ Thay `src/drones/store.ts`. Backend hiện có `POST /api/v1/admin/drones/{id}/r
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
 | 0.1 | 23/12/2026 | Khung web, menu các module, giao diện quản lý drone bằng dữ liệu mẫu |
+| 0.2 | 23/12/2026 | Phối lại màu: nền trắng, giảm xanh lá, xanh chanh chỉ để nhấn |
