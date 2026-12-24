@@ -10,6 +10,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { EmptyModule } from './app/EmptyModule';
 import { Shell } from './app/Shell';
 import { DronePage } from './drones/DronePage';
+import { ZonePage } from './zones/ZonePage';
 
 const router = createBrowserRouter([
   {
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
       { path: '/nguoi-dung/thong-tin-ca-nhan', element: <EmptyModule title="Quản lý thông tin cá nhân" /> },
       { path: '/doi-tac', element: <EmptyModule title="Quản lý đối tác" /> },
       { path: '/doi-tac/drone/:droneId?', element: <DronePage /> },
+      { path: '/khu-vuc-bay/:zoneId?/:mode?', element: <ZonePage /> },
       { path: '*', element: <EmptyModule title="Không có trang này" missing /> },
     ],
   },

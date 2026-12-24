@@ -16,6 +16,7 @@ const NAV = [
     label: 'Quản lý đối tác',
     children: [{ to: '/doi-tac/drone', label: 'Quản lý drone' }],
   },
+  { to: '/khu-vuc-bay', label: 'Quản lý khu vực bay', children: [] },
 ];
 
 export function Shell() {
@@ -48,18 +49,20 @@ export function Shell() {
           <ul>
             {NAV.map((group) => (
               <li key={group.to}>
-                <NavLink to={group.to} end className="nav-group" onClick={closeMenu}>
+                <NavLink to={group.to} end={group.children.length > 0} className="nav-group" onClick={closeMenu}>
                   {group.label}
                 </NavLink>
-                <ul className="nav-children">
-                  {group.children.map((item) => (
-                    <li key={item.to}>
-                      <NavLink to={item.to} className="nav-item" onClick={closeMenu}>
-                        {item.label}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
+                {group.children.length > 0 && (
+                  <ul className="nav-children">
+                    {group.children.map((item) => (
+                      <li key={item.to}>
+                        <NavLink to={item.to} className="nav-item" onClick={closeMenu}>
+                          {item.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 /*
- * Trắng là nền chính, một khung tối duy nhất cho chi tiết drone, xanh chanh chỉ để nhấn.
+ * Trắng là nền chính, một khung tối duy nhất cho chi tiết và biểu mẫu, xanh chanh chỉ để nhấn.
  * Khối .detail bên dưới khai lại cùng bộ tên này cho nền tối.
  */
 :root {
@@ -562,7 +562,7 @@ tr[data-selected='true'] .glyph rect {
   white-space: nowrap;
 }
 
-.state[data-state='SUBMITTED'] {
+.state:is([data-state='SUBMITTED'], [data-state='UPCOMING']) {
   color: var(--warn);
 }
 
@@ -570,11 +570,11 @@ tr[data-selected='true'] .glyph rect {
   color: var(--ok);
 }
 
-.state[data-state='DOC_REJECTED'] {
+.state:is([data-state='DOC_REJECTED'], [data-state='ACTIVE']) {
   color: var(--bad);
 }
 
-.state[data-state='INACTIVE'] {
+.state:is([data-state='INACTIVE'], [data-state='ENDED']) {
   color: var(--quiet);
 }
 
@@ -914,6 +914,468 @@ tr[data-selected='true'] .glyph rect {
   font-weight: 700;
 }
 
+/* Trang khu vực bay */
+
+.zone-page {
+  display: grid;
+  grid-template-columns: 372px minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100%;
+}
+
+.zone-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 20px 20px;
+  background: var(--surface);
+}
+
+.zone-panel > * {
+  flex: none;
+}
+
+.zone-panel h1 {
+  font: 600 1.375rem/1.3 var(--display);
+}
+
+.zone-panel h1:has(i) {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.zone-panel h1 i {
+  display: block;
+  font-weight: 300;
+}
+
+.zone-panel h1 b {
+  font-weight: 600;
+}
+
+.zone-panel h1:focus {
+  outline: none;
+}
+
+.zone-panel .button {
+  gap: 8px;
+}
+
+.zone-panel .filters {
+  margin-top: 4px;
+}
+
+.zone-panel .search {
+  flex: none;
+}
+
+.zone-panel .done:not(:empty) {
+  position: static;
+  margin: 0;
+  box-shadow: none;
+}
+
+.zone-panel .done:empty {
+  display: none;
+}
+
+.zone-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.zone-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 4px -10px;
+  padding: 10px;
+  border-radius: 14px;
+  transition: background-color 150ms;
+}
+
+.zone-list a:hover {
+  background: var(--soft);
+}
+
+.zone-list .state {
+  align-self: start;
+  font-size: 0.875rem;
+}
+
+.zone-list small:nth-of-type(n + 3) {
+  grid-column: 1 / -1;
+}
+
+.zone-list small:nth-of-type(2) {
+  text-align: right;
+}
+
+.zone-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin: -14px 0 -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.zone-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.zone-facts dt {
+  color: var(--quiet);
+}
+
+.zone-facts dd {
+  text-align: right;
+}
+
+.zone-block {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.zone-block h2 {
+  font: 600 1rem/1.4 var(--body);
+}
+
+.zone-block p {
+  font-size: 0.875rem;
+}
+
+.zone-block ul {
+  display: grid;
+  gap: 8px;
+}
+
+.zone-block li {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+/* Dính ở đáy khung để luôn bấm được khi danh sách dài. */
+.zone-actions {
+  position: sticky;
+  bottom: -20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: auto -20px -20px;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.zone-actions .button {
+  flex: 1 1 auto;
+}
+
+.zone-actions p {
+  flex: 1 0 100%;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #7d8885;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.field p,
+.draw p {
+  font-size: 0.875rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.draw {
+  display: grid;
+  gap: 12px;
+}
+
+.draw-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.draw-buttons .button {
+  padding: 0 16px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: -8px;
+  cursor: pointer;
+}
+
+.check input,
+.map-layers input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--fill);
+}
+
+/* Bản đồ. Đặt isolation để các lớp của Leaflet không đè lên menu. */
+
+.zone-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Thêm .zone-map để thắng leaflet.css, vì file đó tải sau. */
+.zone-map .map-canvas {
+  height: 100%;
+  background: #e6e9e5;
+  font: 500 0.8125rem/1.4 var(--body);
+}
+
+.map-canvas:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--panel-radius);
+}
+
+.zone-map .map-canvas[data-drawing='true'] {
+  cursor: crosshair;
+}
+
+.map-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--quiet);
+}
+
+/* Bớt màu của nền bản đồ để vùng cấm và vườn nổi lên. */
+.map-tiles {
+  filter: saturate(0.28) contrast(0.94) brightness(1.04);
+}
+
+.map-zone {
+  stroke: var(--zone);
+  stroke-width: 2;
+  fill: var(--zone);
+  fill-opacity: 0.16;
+}
+
+.map-zone-ACTIVE {
+  --zone: var(--bad);
+}
+
+.map-zone-UPCOMING {
+  --zone: var(--warn);
+  stroke-dasharray: 8 6;
+}
+
+.map-zone-ENDED {
+  --zone: var(--quiet);
+  stroke-dasharray: 2 6;
+  fill-opacity: 0.08;
+}
+
+.map-zone-selected {
+  stroke-width: 3.5;
+  fill-opacity: 0.26;
+}
+
+.map-garden {
+  stroke: #fff;
+  stroke-width: 1.5;
+  fill: var(--ink);
+  fill-opacity: 1;
+}
+
+.map-garden-hit {
+  fill: var(--bad);
+}
+
+.map-service {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  fill: var(--lime);
+  fill-opacity: 0.12;
+}
+
+.map-service-name {
+  text-align: center;
+  font-weight: 700;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.map-draft {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  fill: var(--bad);
+  fill-opacity: 0.22;
+}
+
+.map-draft-open {
+  fill: none;
+}
+
+.map-point {
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.map-point-close {
+  background: var(--lime);
+}
+
+.map-point-mid {
+  border-width: 2px;
+  opacity: 0.75;
+}
+
+/* Vùng bấm rộng hơn chấm nhìn thấy, cho dễ kéo bằng ngón tay. */
+.map-point::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+}
+
+.map-point-mid::after {
+  inset: -8px;
+}
+
+.zone-map .map-canvas .leaflet-tooltip {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+.zone-map .map-canvas .leaflet-tooltip::before {
+  display: none;
+}
+
+.zone-map .map-canvas .leaflet-bar {
+  margin: 0 14px 12px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgb(28 33 33 / 0.16);
+}
+
+.zone-map .map-canvas .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  font: 600 1.25rem/44px var(--body);
+}
+
+.zone-map .map-canvas .leaflet-control-attribution {
+  margin-right: 18px;
+  border-radius: 6px 6px 0 0;
+}
+
+.zone-map .map-canvas .leaflet-control-attribution a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.zone-map .map-canvas .leaflet-control-scale {
+  margin-left: 22px;
+}
+
+.map-layers {
+  position: absolute;
+  z-index: 500;
+  top: 14px;
+  right: 14px;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(28 33 33 / 0.16);
+}
+
+.map-layers label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.key {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.key-garden {
+  background: var(--ink);
+}
+
+.key-service {
+  border: 1.2px solid var(--ink);
+  background: color-mix(in srgb, var(--lime) 60%, #fff);
+}
+
+.map-warning {
+  position: absolute;
+  z-index: 500;
+  top: 14px;
+  left: 14px;
+  max-width: 24ch;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(28 33 33 / 0.16);
+  color: var(--warn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 /* Danh sách hẹp: bớt cột, rồi chuyển hàng thành thẻ. */
 
 @container (max-width: 800px) {
@@ -999,10 +1461,21 @@ tr[data-selected='true'] .glyph rect {
     align-self: flex-start;
   }
 
-  .detail > :not(.stage, .decision[data-sticky='true']) {
+  .detail:not(.zone-panel) > :not(.stage, .decision[data-sticky='true']) {
     width: 100%;
     max-width: 560px;
     margin-inline: auto;
+  }
+}
+
+/* Không đủ ngang cho cả khung bên và bản đồ: bản đồ nằm trên. */
+@media (max-width: 1099px) {
+  .zone-page {
+    grid-template: 46% minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .zone-map {
+    order: -1;
   }
 }
 
@@ -1063,6 +1536,25 @@ tr[data-selected='true'] .glyph rect {
     flex: 1;
     min-width: 0;
     padding-right: 4px;
+  }
+
+  .zone-page {
+    grid-template: 46dvh auto / minmax(0, 1fr);
+    height: auto;
+  }
+
+  .zone-panel {
+    overflow: visible;
+  }
+
+  .map-warning {
+    top: auto;
+    bottom: 38px;
+  }
+
+  .zone-actions {
+    bottom: 0;
+    border-radius: 0 0 var(--panel-radius) var(--panel-radius);
   }
 
   .empty-module {

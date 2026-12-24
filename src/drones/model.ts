@@ -147,7 +147,7 @@ export function matchesFilter(drone: Drone, filter: DroneFilter, today: string):
 }
 
 /** Bỏ dấu để gõ "can tho" vẫn tìm ra "Cần Thơ". */
-function plain(text: string): string {
+export function plain(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
