@@ -4,7 +4,7 @@ import '@fontsource-variable/montserrat/wght-italic.css';
 import './styles.css';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 
@@ -21,6 +21,8 @@ import { ProfilePage } from './users/ProfilePage';
 import { UserPage } from './users/UserPage';
 import { ZonePage } from './zones/ZonePage';
 
+const KycPage = lazy(() => import('./kyc/KycPage').then((m) => ({ default: m.KycPage })));
+
 const router = createBrowserRouter([
   {
     element: <Shell />,
@@ -29,6 +31,14 @@ const router = createBrowserRouter([
       { path: '/nguoi-dung/:userId?', element: <UserPage /> },
       { path: '/nguoi-dung/vuon/:gardenId?', element: <GardenPage /> },
       { path: '/nguoi-dung/thong-tin-ca-nhan/:userId?', element: <ProfilePage /> },
+      {
+        path: '/nguoi-dung/kyc/*',
+        element: (
+          <Suspense fallback={null}>
+            <KycPage />
+          </Suspense>
+        ),
+      },
       { path: '/phi-cong/:partnerId?', element: <PartnerPage /> },
       { path: '/phi-cong/drone/:droneId?', element: <DronePage /> },
       { path: '/hop-dong/:orderId?', element: <OrderPage /> },
