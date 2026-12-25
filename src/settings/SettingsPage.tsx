@@ -83,7 +83,7 @@ export function SettingsPage() {
             Thêm cây
           </button>
           <p className="settings-help">
-            Cây ngừng nhận thì khách không chọn được khi khai vườn mới. Dung sai bay chưa vào công thức tính tiền vì nhóm chưa chốt cách áp dụng.
+            Giá là tiền công phun, không gồm thuốc vì khách luôn tự chuẩn bị. Cây ngừng nhận thì khách không chọn được khi khai vườn mới. Dung sai bay chưa vào công thức tính tiền vì nhóm chưa chốt cách áp dụng.
           </p>
         </section>
 
@@ -129,7 +129,7 @@ export function SettingsPage() {
       </form>
 
       <aside className="panel detail detail-plain" aria-label="Xem trước">
-        <QuotePreview settings={valid ? settingsFrom(draft) : settings} stale={!valid} />
+        <QuotePreview settings={valid ? settingsFrom(draft, settings) : settings} stale={!valid} />
         <section className="facts">
           <h3>Thay đổi chưa lưu</h3>
           {changes.length === 0 ? (

@@ -80,14 +80,14 @@ describe('danh sách drone', () => {
 });
 
 describe('dữ liệu từ backend', () => {
-  it('đối tác chưa có giấy phép thì drone không duyệt được', () => {
+  it('phi công chưa có giấy phép thì drone không duyệt được', () => {
     const { partner, ...fields } = drone();
     const live = droneFrom(fields, {
       userId: 'p1', displayName: partner.displayName, contactPhone: null, dateOfBirth: null, baseLat: null, baseLng: null,
       serviceRadiusKm: null, province: null, addressText: null, verificationStatus: 'PENDING', stateLabel: 'SUBMITTED',
       verificationNote: null, license: null, drones: [],
     });
-    expect(approvalBlockers(live, TODAY)).toEqual(['Đối tác chưa nộp đủ giấy phép điều khiển.']);
+    expect(approvalBlockers(live, TODAY)).toEqual(['Phi công chưa nộp đủ giấy phép điều khiển.']);
     // Không được hiện 0 đơn, 0 sao khi thật ra là chưa có số liệu.
     expect(live.completedOrders).toBeNull();
     expect(live.crops).toEqual([]);

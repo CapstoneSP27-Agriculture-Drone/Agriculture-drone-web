@@ -126,11 +126,11 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
       {drone.completedOrders !== null && <Reviews drone={drone} orders={drone.completedOrders} />}
 
       <section className="facts">
-        <h3>Giấy tờ và đối tác</h3>
+        <h3>Giấy tờ và phi công</h3>
         <dl>
-          <dt>Đối tác</dt>
+          <dt>Phi công</dt>
           <dd>
-            <Link to={`/doi-tac/${drone.partner.id}`} className="text-link">
+            <Link to={`/phi-cong/${drone.partner.id}`} className="text-link">
               {drone.partner.displayName}
             </Link>
             <small>{drone.partner.province}</small>
@@ -155,7 +155,7 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
           {drone.imageUrl && (
             <figure className="document">
               <a href={drone.imageUrl} target="_blank" rel="noreferrer">
-                <img src={drone.imageUrl} alt={`Ảnh ${name} đối tác gửi, bấm để mở cỡ lớn`} loading="lazy" />
+                <img src={drone.imageUrl} alt={`Ảnh ${name} phi công gửi, bấm để mở cỡ lớn`} loading="lazy" />
               </a>
               <figcaption>Ảnh drone</figcaption>
             </figure>
@@ -228,7 +228,7 @@ function CropNote({ crop }: { crop: CropCapability }) {
   const reference = REFERENCE_YIELD[crop.cropType];
   return (
     <p className="note">
-      Đối tác khai tương đương {perDay} ha/ngày ({WORK_HOURS} giờ).{' '}
+      Phi công khai tương đương {perDay} ha/ngày ({WORK_HOURS} giờ).{' '}
       {reference ? `Mức tham khảo: ${reference}.` : 'Cây này chưa có mức tham khảo.'}
     </p>
   );

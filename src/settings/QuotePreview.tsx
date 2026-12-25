@@ -35,7 +35,7 @@ export function QuotePreview({ settings, stale }: { settings: Settings; stale: b
         <Field label="Diện tích (ha)">
           {(props) => <input {...props} type="text" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} />}
         </Field>
-        <Field label="Cách đối tác (km)">
+        <Field label="Cách phi công (km)">
           {(props) => <input {...props} type="text" inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} />}
         </Field>
       </div>
@@ -73,11 +73,11 @@ export function QuotePreview({ settings, stale }: { settings: Settings; stale: b
             <dd className="money-sum">{formatMoney(quote.deposit)}</dd>
             <dt>Hoa hồng của sàn, {formatNumber(settings.params.commissionRate * 100)}%</dt>
             <dd>{formatMoney(commission)}</dd>
-            <dt>Đối tác nhận</dt>
+            <dt>Phi công nhận</dt>
             <dd>{formatMoney(quote.total - commission)}</dd>
           </dl>
           <p className="quiet preview-note">
-            {stale ? 'Có ô chưa hợp lệ nên đang tính theo giá đã lưu.' : 'Chưa gồm chênh lệch quãng đường bay thực tế.'}
+            {stale ? 'Có ô chưa hợp lệ nên đang tính theo giá đã lưu.' : 'Chưa gồm thuốc do khách tự chuẩn bị và chênh lệch quãng đường bay thực tế.'}
           </p>
         </>
       )}

@@ -242,7 +242,7 @@ export function ZonePage() {
               onChange={(e) => setLayers({ ...layers, serviceAreas: e.target.checked })}
             />
             <span className="key key-service" aria-hidden />
-            Khu vực đối tác nhận bay
+            Khu vực phi công nhận bay
           </label>
         </fieldset>
         <p className="map-warning">Module này còn dùng dữ liệu mẫu, không dùng để bay thật.</p>

@@ -14,7 +14,7 @@ export const useSettingsDraft = draft.use;
 export const editSettings = draft.set;
 
 export async function saveSettings(finished: SettingsDraft) {
-  settings.set(settingsFrom(finished));
+  settings.set(settingsFrom(finished, settings.get()));
   draft.set(null);
 }
 

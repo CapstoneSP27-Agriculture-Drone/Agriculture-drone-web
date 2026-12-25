@@ -92,7 +92,7 @@ export function OrderPage() {
           onPick={(value) => list.set('loc', value, 'ALL')}
         />
         <div className="tools">
-          <SearchBox label="Tìm hợp đồng" hint="Mã, vườn, khách hoặc đối tác" value={list.text} onChange={(v) => list.set('tim', v)} />
+          <SearchBox label="Tìm hợp đồng" hint="Mã, vườn, khách hoặc phi công" value={list.text} onChange={(v) => list.set('tim', v)} />
           <SelectBox label="Đang" options={STATES} value={state} onPick={(value) => list.set('trang-thai', value, 'ALL')} />
         </div>
 
@@ -106,7 +106,7 @@ export function OrderPage() {
             <thead>
               <tr>
                 <th scope="col">Hợp đồng</th>
-                <th scope="col">Khách và đối tác</th>
+                <th scope="col">Khách và phi công</th>
                 <th scope="col">Ngày bay</th>
                 <th scope="col">Trạng thái</th>
                 <th scope="col" className="num cell-minor">
@@ -129,7 +129,7 @@ export function OrderPage() {
                   </th>
                   <td>
                     {o.customerName}
-                    <small>{o.assignment?.partnerName ?? 'Chưa có đối tác'}</small>
+                    <small>{o.assignment?.partnerName ?? 'Chưa có phi công'}</small>
                   </td>
                   <td>{formatDate(o.flightDate)}</td>
                   <td>

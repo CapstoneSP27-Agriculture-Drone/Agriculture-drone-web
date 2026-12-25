@@ -16,7 +16,7 @@ const NOW = '2026-12-25T03:00:00.000Z';
 const RING: LatLng[] = [[10, 105], [10, 105.01], [10.01, 105.01], [10.01, 105]];
 
 const assignment: Assignment = {
-  partnerId: 'p1', partnerName: 'Đối tác', partnerPhone: '', droneId: 'd1', droneName: '', distanceKm: 20, workHours: 3,
+  partnerId: 'p1', partnerName: 'Phi công', partnerPhone: '', droneId: 'd1', droneName: '', distanceKm: 20, workHours: 3,
   estimatedFlightKm: 10, flightPermit: null,
   quote: { flyFee: 800_000, travelFee: 50_000, surcharge: 0, minimumTopUp: 0, total: 850_000, deposit: 425_000 },
   rates: { pricePerFlightKm: 30_000, commissionRate: 0.1 },
@@ -84,7 +84,7 @@ describe('dời lịch', () => {
     expect(rescheduleBlockers(asking('2027-01-10'), { ...context, zones })).toEqual([]);
   });
 
-  it('cộng giờ phun của đối tác trong ngày mới, không tính chính nó và đối tác khác', () => {
+  it('cộng giờ phun của phi công trong ngày mới, không tính chính nó và phi công khác', () => {
     const busy = (id: string, hours: number, partnerId = 'p1') =>
       order({ id, flightDate: '2027-01-10', assignment: { ...assignment, partnerId, workHours: hours } });
     const self = asking('2027-01-10');

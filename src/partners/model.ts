@@ -25,7 +25,7 @@ export const documentLabel = (type: string) => DOCUMENT_LABEL[type] ?? 'Giấy t
 /** Các điều kiện backend cũng kiểm tra khi duyệt (AdminPartnerService.reviewPartner), nói trước để khỏi bấm hụt. */
 export function partnerBlockers(profile: PartnerProfile, today: string): string[] {
   const blockers: string[] = [];
-  if (!profile.license) blockers.push('Đối tác chưa nộp giấy phép điều khiển.');
+  if (!profile.license) blockers.push('Phi công chưa nộp giấy phép điều khiển.');
   else if (profile.license.expiryDate && daysUntil(profile.license.expiryDate, today) < 0) {
     blockers.push('Giấy phép điều khiển đã hết hạn.');
   }
@@ -37,6 +37,6 @@ export function partnerBlockers(profile: PartnerProfile, today: string): string[
 export function reactivateBlockers(profile: PartnerProfile, today: string): string[] {
   const expiry = profile.license?.expiryDate;
   return expiry && daysUntil(expiry, today) < 0
-    ? ['Giấy phép điều khiển đã hết hạn, đối tác cần nộp giấy mới trước.']
+    ? ['Giấy phép điều khiển đã hết hạn, phi công cần nộp giấy mới trước.']
     : [];
 }

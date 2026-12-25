@@ -98,7 +98,7 @@ function build(entry: Entry): Order {
 
   const finished = e.state !== 'CANCELLED' && reached('PENDING_ACCEPTANCE');
   const distanceKm = finished ? Number((assignment!.estimatedFlightKm * (e.flown ?? 1.1)).toFixed(1)) : null;
-  if (finished) events.push({ at: at(done), text: 'Phun xong, đối tác nhập nhật ký bay' });
+  if (finished) events.push({ at: at(done), text: 'Phun xong, phi công nhập nhật ký bay' });
   if (e.state !== 'CANCELLED' && reached('AWAITING_FINAL_PAYMENT')) events.push({ at: at(signed), text: 'Khách nghiệm thu' });
   if (e.state !== 'CANCELLED' && reached('COMPLETED')) {
     const flight = { estimatedKm: assignment!.estimatedFlightKm, actualKm: distanceKm! };
@@ -123,7 +123,7 @@ function build(entry: Entry): Order {
       payments.push({ id: `${id}-hoan`, type: 'REFUND', amount: assignment!.quote.deposit, state: 'PAID', at: at(when + 0.1) });
     }
   }
-  if (e.reschedule) events.push({ at: at(-3), text: 'Đối tác xin dời lịch' });
+  if (e.reschedule) events.push({ at: at(-3), text: 'Phi công xin dời lịch' });
 
   const flightDate = dateAt(e.flight);
   const dueAt: Partial<Record<OrderState, string>> = {
@@ -142,7 +142,7 @@ function build(entry: Entry): Order {
     customerName: garden.owner,
     customerPhone: garden.ownerPhone,
     flightDate,
-    pesticideNote: e.note ?? 'Khách tự chuẩn bị thuốc, pha sẵn tại vườn.',
+    pesticideNote: e.note ?? '',
     createdAt: at(created),
     state: e.state,
     notifiedPartners: e.notified ?? 3,
@@ -191,11 +191,11 @@ const ENTRIES: Entry[] = [
   { n: 29, garden: 'g2', drone: 'd002', km: 13, state: 'COMPLETED', flight: -19 * DAY, flown: 1.2,
     complaint: { content: 'Bờ phía kênh bị sót một dải khoảng 5 mét.', refund: 100_000, answer: 'Ảnh khách gửi cho thấy có sót. Hoàn 100.000 đồng tiền công phần này.' } },
   { n: 30, garden: 'g13', state: 'CANCELLED', flight: -6 * DAY, notified: 0,
-    cancel: { reason: 'NO_PARTNER', text: 'Hết 12 giờ không có đối tác nhận, hệ thống hủy' } },
+    cancel: { reason: 'NO_PARTNER', text: 'Hết 12 giờ không có phi công nhận, hệ thống hủy' } },
   { n: 31, garden: 'g6', drone: 'd008', km: 14, state: 'CANCELLED', flight: 3 * DAY, lead: 12,
     cancel: { reason: 'CUSTOMER_CANCEL', paid: true, text: 'Khách hủy sau 24 giờ, mất tiền cọc' } },
   { n: 32, garden: 'g11', drone: 'd011', km: 27, state: 'CANCELLED', flight: 4 * DAY, lead: 10,
-    cancel: { reason: 'PARTNER_CANCEL', paid: true, refunded: true, text: 'Đối tác hủy, hoàn toàn bộ tiền cọc' } },
+    cancel: { reason: 'PARTNER_CANCEL', paid: true, refunded: true, text: 'Phi công hủy, hoàn toàn bộ tiền cọc' } },
   { n: 33, garden: 'g9', drone: 'd006', km: 9, state: 'CANCELLED', flight: 5 * DAY, lead: 9,
     cancel: { reason: 'HOLD_EXPIRED', text: 'Quá 30 phút chưa có tiền cọc, hệ thống hủy' } },
   { n: 34, garden: 'g3', drone: 'd002', km: 18, state: 'DISPUTED', flight: -3.2 * DAY, flown: 1.4,
@@ -207,7 +207,7 @@ const ENTRIES: Entry[] = [
   { n: 38, garden: 'g1', drone: 'd003', km: 32, state: 'COMPLETED', flight: -2.6 * DAY, flown: 1.08 },
   { n: 39, garden: 'g10', drone: 'd011', km: 7, state: 'PENDING_ACCEPTANCE', flight: -8, flown: 1.3 },
   { n: 40, garden: 'g6', drone: 'd015', km: 16, state: 'IN_PROGRESS', flight: -0.6 },
-  { n: 41, garden: 'g1', drone: 'd001', km: 11, state: 'SCHEDULED', flight: 9 * DAY, lead: 12 },
+  { n: 41, garden: 'g1', drone: 'd001', km: 11, state: 'SCHEDULED', flight: 9 * DAY, lead: 12, note: 'Thuốc đã mua đủ, để ở chòi đầu ruộng.' },
   { n: 42, garden: 'g4', drone: 'd015', km: 19, state: 'SCHEDULED', flight: 8 * DAY, lead: 11,
     reschedule: { toDays: 12, reason: 'INCIDENT', note: 'Khu vực đang kéo đường dây điện tới hết tuần sau, xin lùi sang sau ngày đó.' } },
   { n: 43, garden: 'g5', drone: 'd015', km: 12, state: 'AWAITING_DEPOSIT', flight: 16 * DAY },

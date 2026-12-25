@@ -6,7 +6,7 @@ import { maxRefund, settlementOf, type Order } from './model';
 import { formatMoney } from './pricing';
 import { answerComplaint } from './store';
 
-/** Hoàn một phần hoặc từ chối. Cả hai đều phải có câu trả lời cho khách và đối tác. */
+/** Hoàn một phần hoặc từ chối. Cả hai đều phải có câu trả lời cho khách và phi công. */
 export function ComplaintForm({ order, onDone }: { order: Order; onDone: (message: string) => void }) {
   const [choice, setChoice] = useState<'refund' | 'reject' | null>(null);
   const [amount, setAmount] = useState('');
@@ -59,7 +59,7 @@ export function ComplaintForm({ order, onDone }: { order: Order; onDone: (messag
       )}
       <Field
         label="Trả lời khiếu nại"
-        help="Khách và đối tác đều đọc được câu này."
+        help="Khách và phi công đều đọc được câu này."
         error={submitted && !answer.trim() ? 'Cần nhập câu trả lời.' : undefined}
       >
         {(props) => (
@@ -68,7 +68,7 @@ export function ComplaintForm({ order, onDone }: { order: Order; onDone: (messag
       </Field>
       {after && (
         <p>
-          Sau đó đối tác nhận {formatMoney(after.earning)}, sàn giữ hoa hồng {formatMoney(after.commission)}.
+          Sau đó phi công nhận {formatMoney(after.earning)}, sàn giữ hoa hồng {formatMoney(after.commission)}.
         </p>
       )}
       <div className="decision-buttons">

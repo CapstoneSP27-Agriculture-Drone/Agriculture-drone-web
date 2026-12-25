@@ -21,16 +21,22 @@ describe('ô nhập', () => {
 
   it('đọc rồi lưu lại không làm đổi giá trị nào', () => {
     const draft = draftOf(INITIAL_SETTINGS);
-    expect(settingsFrom(draft)).toEqual(INITIAL_SETTINGS);
+    expect(settingsFrom(draft, INITIAL_SETTINGS)).toEqual(INITIAL_SETTINGS);
     expect(draftProblems(draft)).toEqual({});
     expect(changesIn(draft, INITIAL_SETTINGS)).toEqual([]);
+  });
+
+  it('lưu giá mới vẫn giữ các quy định không có ô nhập trên trang', () => {
+    const current = { ...INITIAL_SETTINGS, params: { ...INITIAL_SETTINGS.params, minLeadDays: 10 } };
+    const saved = settingsFrom(withParams({ commissionRate: '12' }), current);
+    expect(saved.params).toEqual({ ...current.params, commissionRate: 0.12 });
   });
 });
 
 describe('kiểm tra trước khi lưu', () => {
   it('báo ô trống, ngoài khoảng và số lẻ ở ô chỉ nhận số nguyên', () => {
-    const problems = draftProblems(withParams({ minLeadDays: '0', freeKm: '', quoteHoldMinutes: '1,5' }));
-    expect(Object.keys(problems).sort()).toEqual(['freeKm', 'minLeadDays', 'quoteHoldMinutes']);
+    const problems = draftProblems(withParams({ finalPaymentDueDays: '0', freeKm: '', quoteHoldMinutes: '1,5' }));
+    expect(Object.keys(problems).sort()).toEqual(['finalPaymentDueDays', 'freeKm', 'quoteHoldMinutes']);
   });
 
   it('mức mất khi hủy trễ không được cao hơn tiền cọc', () => {

@@ -6,7 +6,7 @@ export interface CropProfile {
   cropType: string;
   name: string;
   pricePerHa: number;
-  /** Chỉ để đối tác tham khảo, không vào công thức tiền. */
+  /** Chỉ để phi công tham khảo, không vào công thức tiền. */
   sprayVolumeLPerHa: number | null;
   flightKmAllowance: number;
   enabled: boolean;
@@ -34,6 +34,18 @@ export interface Params {
   docExpiryRemindDays: number;
 }
 
+/** Vẫn áp dụng trong luật nhưng không cho sửa trên web, chốt ngày 25/12/2026. */
+type FixedParam =
+  | 'minLeadDays'
+  | 'offerTimeoutHours'
+  | 'dailyWorkHours'
+  | 'autoAcceptHours'
+  | 'complaintWindowDays'
+  | 'areaTolerance'
+  | 'minGardenPhotos'
+  | 'docExpiryRemindDays';
+type EditableParam = Exclude<keyof Params, FixedParam>;
+
 export interface Settings {
   crops: CropProfile[];
   params: Params;
@@ -43,7 +55,7 @@ export interface Settings {
 type Kind = 'money' | 'percent' | 'whole' | 'decimal';
 
 export interface ParamField {
-  key: keyof Params;
+  key: EditableParam;
   label: string;
   unit: string;
   kind: Kind;
@@ -51,7 +63,7 @@ export interface ParamField {
   max: number;
 }
 
-const field = (key: keyof Params, label: string, unit: string, kind: Kind, min: number, max: number): ParamField => ({
+const field = (key: EditableParam, label: string, unit: string, kind: Kind, min: number, max: number): ParamField => ({
   key, label, unit, kind, min, max,
 });
 
@@ -75,24 +87,6 @@ export const PARAM_GROUPS: { title: string; fields: ParamField[] }[] = [
       field('freeCancelHours', 'Hủy miễn phí sau khi cọc', 'giờ', 'whole', 0, 168),
       field('lateCancelForfeitRate', 'Hủy trễ thì mất', '% hợp đồng', 'percent', 0, 1),
       field('finalPaymentDueDays', 'Hạn trả phần còn lại', 'ngày', 'whole', 1, 60),
-    ],
-  },
-  {
-    title: 'Tạo hợp đồng và thực hiện',
-    fields: [
-      field('minLeadDays', 'Đặt trước ngày bay ít nhất', 'ngày', 'whole', 1, 90),
-      field('offerTimeoutHours', 'Chờ đối tác nhận tối đa', 'giờ', 'whole', 1, 168),
-      field('dailyWorkHours', 'Giờ phun tối đa mỗi ngày của đối tác', 'giờ', 'decimal', 1, 24),
-      field('autoAcceptHours', 'Tự nghiệm thu sau', 'giờ', 'whole', 1, 168),
-      field('complaintWindowDays', 'Nhận khiếu nại sau khi hoàn tất', 'ngày', 'whole', 1, 60),
-    ],
-  },
-  {
-    title: 'Vườn và giấy tờ',
-    fields: [
-      field('areaTolerance', 'Diện tích khai được lệch', '% so với đo', 'percent', 0, 1),
-      field('minGardenPhotos', 'Ảnh chụp trong ranh ít nhất', 'ảnh', 'whole', 1, 20),
-      field('docExpiryRemindDays', 'Nhắc giấy tờ sắp hết hạn trước', 'ngày', 'whole', 1, 180),
     ],
   },
 ];
@@ -162,7 +156,7 @@ export interface CropDraft {
 
 export interface SettingsDraft {
   crops: CropDraft[];
-  params: Record<keyof Params, string>;
+  params: Record<EditableParam, string>;
 }
 
 export function draftOf(settings: Settings): SettingsDraft {
@@ -219,8 +213,8 @@ export function draftProblems(draft: SettingsDraft): Record<string, string> {
   return problems;
 }
 
-/** Chỉ gọi khi draftProblems rỗng. */
-export function settingsFrom(draft: SettingsDraft): Settings {
+/** Chỉ gọi khi draftProblems rỗng. Tham số không có ô nhập thì giữ như đang dùng. */
+export function settingsFrom(draft: SettingsDraft, current: Settings): Settings {
   return {
     crops: draft.crops.map((c) => ({
       cropType: c.cropType,
@@ -230,7 +224,7 @@ export function settingsFrom(draft: SettingsDraft): Settings {
       flightKmAllowance: toValue(c.flightKmAllowance, 'percent'),
       enabled: c.enabled,
     })),
-    params: Object.fromEntries(PARAM_FIELDS.map((f) => [f.key, toValue(draft.params[f.key], f.kind)])) as unknown as Params,
+    params: { ...current.params, ...Object.fromEntries(PARAM_FIELDS.map((f) => [f.key, toValue(draft.params[f.key], f.kind)])) },
   };
 }
 

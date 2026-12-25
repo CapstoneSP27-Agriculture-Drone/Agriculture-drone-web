@@ -1,8 +1,8 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.7** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.8** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
-Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và đối tác dùng app mobile.
+Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và phi công dùng app mobile.
 
 > Web có hai chế độ. Điền `.env.local` thì đăng nhập và dùng dữ liệu của backend; để trống thì chạy bằng **dữ liệu mẫu** như trước, tải lại trang là về ban đầu.
 >
@@ -38,8 +38,8 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 | Quản lý người dùng | `/nguoi-dung` | Nối backend |
 | Quản lý vườn | `/nguoi-dung/vuon` | Xong giao diện, backend chưa có API |
 | Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Nối backend, phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
-| Quản lý đối tác | `/doi-tac` | Nối backend |
-| Quản lý drone | `/doi-tac/drone` | Nối backend, còn thiếu đánh giá và cặp drone–cây |
+| Quản lý phi công | `/phi-cong` | Nối backend |
+| Quản lý drone | `/phi-cong/drone` | Nối backend, còn thiếu đánh giá và cặp drone–cây |
 | Quản lý hợp đồng | `/hop-dong` | Xong giao diện, backend chưa có API |
 | Quản lý khu vực bay | `/khu-vuc-bay` | Xong giao diện, backend chưa có API |
 | Giá và quy định | `/gia-va-quy-dinh` | Xong giao diện, backend chưa có API |
@@ -57,14 +57,14 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 - Duyệt hoặc từ chối kèm lý do. Không duyệt được khi vườn chạm vùng đang cấm bay hoặc chưa đủ ảnh chụp trong ranh.
 - Diện tích khai lệch số đo quá mức cho phép thì gắn cờ, không chặn duyệt.
 
-Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4, 6.1 và 7.1.
+Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 4, 6.1 và 7.1.
 
 ## Quản lý thông tin cá nhân
 
 - Tra cứu liên hệ của mọi người dùng theo tên, điện thoại, email, tỉnh; lọc người còn thiếu thông tin. Chỉ xem, không sửa.
 - Web tải hết danh sách rồi mới tìm, vì backend chưa có tham số tìm kiếm.
 
-## Quản lý đối tác
+## Quản lý phi công
 
 - Danh sách theo trang, lọc theo tình trạng hồ sơ.
 - Xem hồ sơ, giấy phép, drone; duyệt hoặc từ chối kèm lý do. Không duyệt được khi giấy phép hết hạn hoặc thiếu vị trí phục vụ.
@@ -74,29 +74,31 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4, 6.1 và 7.1.
 
 - Tổng số drone và số lượng theo từng trạng thái (`SUBMITTED`, `APPROVED`, `DOC_REJECTED`, `INACTIVE`).
 - Lọc theo trạng thái, cây, cây mới cần duyệt, giấy đăng ký còn từ 30 ngày trở xuống. Bộ lọc nằm trên URL nên gửi link được.
-- Chi tiết: mô hình 3D minh họa, thông số, cây phun được, đánh giá, giấy tờ, đối tác.
+- Chi tiết: mô hình 3D minh họa, thông số, cây phun được, đánh giá, giấy tờ, phi công.
 - Duyệt hoặc từ chối drone và từng cặp drone–cây. Từ chối phải có lý do. Không duyệt được khi giấy tờ hết hạn hoặc sai hạng giấy phép.
 - Điểm của một drone tính từ đánh giá của các hợp đồng do chính drone đó phun.
 
-Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 6.2, 7.7 và 9.2.
+Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 6.2, 7.7 và 9.2.
 
 ## Quản lý hợp đồng
 
 - Danh sách hợp đồng, việc cần xử lý đứng đầu. Lọc theo việc chờ duyệt dời lịch, có khiếu nại, trả tiền trễ và theo trạng thái.
-- Duyệt dời lịch: không đồng ý được khi ngày mới rơi vào vùng cấm bay, chưa đủ ngày báo trước mà không có giấy phép bay còn hạn, hoặc đối tác đã kín giờ. Từ chối thì giữ ngày cũ.
-- Xử lý khiếu nại: hoàn một phần hoặc từ chối, luôn kèm câu trả lời. Hoàn tiền thì hoa hồng và thu nhập đối tác tính lại trên số còn lại.
+- Duyệt dời lịch: không đồng ý được khi ngày mới rơi vào vùng cấm bay, chưa đủ ngày báo trước mà không có giấy phép bay còn hạn, hoặc phi công đã kín giờ. Từ chối thì giữ ngày cũ.
+- Xử lý khiếu nại: hoàn một phần hoặc từ chối, luôn kèm câu trả lời. Hoàn tiền thì hoa hồng và thu nhập phi công tính lại trên số còn lại.
 - Chi tiết: bảng tính tiền, các khoản thanh toán, nhật ký bay, diễn biến.
 
-Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 6.3, 7.4, 7.5 và 9.
+Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 6.3, 7.4, 7.5 và 9.
 
 ## Giá và quy định
 
-- Sửa giá, lượng nước, dung sai bay theo cây; thêm cây; ngừng nhận một cây. Sửa các tham số chung ở mục 4 của spec.
+- Sửa giá, lượng nước, dung sai bay theo cây; thêm cây; ngừng nhận một cây. Sửa phí chung và các mức đặt cọc, hủy, thanh toán.
+- Các quy định về tạo hợp đồng, thực hiện, vườn và giấy tờ vẫn áp dụng nhưng không sửa trên web. Giá trị nằm ở `INITIAL_SETTINGS` trong `src/settings/model.ts`.
+- Giá không gồm thuốc: thuốc luôn do khách chuẩn bị.
 - Khung bên phải tính thử một hợp đồng theo giá đang sửa và liệt kê giá trị cũ, mới trước khi lưu.
 - Giá mới chỉ áp dụng cho báo giá tính sau khi lưu.
 - Lượng nước ban đầu lấy số giữa của khoảng ghi trong spec. Dung sai bay chưa vào công thức tiền vì nhóm chưa chốt.
 
-Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4 và 9.
+Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 4 và 9.
 
 ## Quản lý khu vực bay
 
@@ -104,9 +106,9 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4 và 9.
 - Thêm và sửa vùng bằng cách vẽ từng điểm, hoặc nhập tâm và bán kính. Vùng có thể cấm vĩnh viễn.
 - Mỗi vùng cho biết vườn nào nằm trong đó và hợp đồng chưa bay nào có ngày bay rơi vào thời gian cấm, kể cả khi đang vẽ, trước khi lưu.
 - Vùng đang cấm thì kết thúc sớm chứ không xóa, để còn tra lại. Chỉ xóa được vùng chưa bắt đầu.
-- Bật thêm được lớp khu vực đối tác nhận bay (`service_area`).
+- Bật thêm được lớp khu vực phi công nhận bay (`service_area`).
 
-Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec chưa nói phải làm gì khi vùng cấm mới trùng hợp đồng đã lên lịch; web chỉ liệt kê ra cho quản lý xử lý.
+Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec chưa nói phải làm gì khi vùng cấm mới trùng hợp đồng đã lên lịch; web chỉ liệt kê ra cho quản lý xử lý.
 
 **Nền bản đồ.** Mặc định là ảnh vệ tinh Esri World Imagery kèm tên địa danh, có nút chuyển sang bản đồ đường phố OpenStreetMap. Trang vườn dùng chung nền này.
 
@@ -127,7 +129,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
 | `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
-| `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, đối tác |
+| `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, phi công |
 | `src/gardens/model.ts`, `src/orders/model.ts` | Luật duyệt vườn; luật dời lịch, khiếu nại. Có test |
 | `src/orders/pricing.ts` | Công thức tiền, có test theo ví dụ ở spec 9.1 |
 | `src/settings/model.ts` | Bảng giá, tham số ban đầu và kiểm tra ô nhập, có test |
@@ -146,31 +148,31 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 
 **Drone.**
 
-1. API liệt kê toàn bộ drone cho quản lý. Web đang mở từng đối tác để gom lại (`src/drones/store.ts`), nhiều đối tác sẽ chậm.
+1. API liệt kê toàn bộ drone cho quản lý. Web đang mở từng phi công để gom lại (`src/drones/store.ts`), nhiều phi công sẽ chậm.
 2. Đánh giá và số đơn theo drone. Bảng đánh giá đã có, chưa có API. Web ẩn các cột này khi chạy với backend.
 3. Cặp drone–cây (`DroneCropCapability`): chưa có bảng và API. Backend đang lưu năng suất, bề rộng phun chung cho cả drone.
 4. Vai trò: FLOWS_SPEC ghi `MANAGER`, backend đang dùng `ADMIN`; web theo backend.
 
-**Người dùng và đối tác.**
+**Người dùng và phi công.**
 
 1. Tìm theo tên hoặc số điện thoại: chưa có tham số tìm kiếm.
-2. Mức `LOWER_PRIORITY` của đối tác: backend nhận nhưng lưu thành `ACTIVE`, nên web chưa đưa ra lựa chọn này.
+2. Mức `LOWER_PRIORITY` của phi công: backend nhận nhưng lưu thành `ACTIVE`, nên web chưa đưa ra lựa chọn này.
 
 **Vườn.** Bảng vườn (ranh, diện tích đo và khai, địa hình khó, ảnh kèm vị trí chụp) và API xem, duyệt, từ chối kèm lý do.
 
 **Hợp đồng.** API cho quản lý:
 
 1. Danh sách và chi tiết hợp đồng: báo giá đã khóa, thanh toán, nhật ký bay, diễn biến.
-2. Đồng ý hoặc từ chối đề xuất dời lịch. Backend phải tự kiểm tra lại vùng cấm, ngày báo trước và giờ trống của đối tác.
+2. Đồng ý hoặc từ chối đề xuất dời lịch. Backend phải tự kiểm tra lại vùng cấm, ngày báo trước và giờ trống của phi công.
 3. Trả lời khiếu nại kèm số tiền hoàn, rồi tạo khoản hoàn ở cổng thanh toán.
 
-**Giá và quy định.** API đọc và ghi bảng giá theo cây cùng các tham số ở mục 4 của spec. Mã cây phải thêm được, không cố định trong code.
+**Giá và quy định.** API đọc và ghi bảng giá theo cây cùng các tham số ở mục 4 của spec (web chỉ sửa phí chung và nhóm đặt cọc, hủy, thanh toán; phần còn lại chỉ đọc). Mã cây phải thêm được, không cố định trong code.
 
 **Khu vực bay.** Backend chưa có gì cho vùng cấm bay, cần:
 
 1. Bảng `NoFlyZone` (PostGIS đã có sẵn) và API xem, thêm, sửa, xóa cho quản lý.
 2. API trả về vườn và hợp đồng bị một vùng ảnh hưởng. Web đang tự tính, khi chạy thật nên để backend tính bằng `ST_Intersects`.
-3. Khu vực đối tác đã lưu ở `service_area_geojson`. GeoJSON ghi [kinh độ, vĩ độ], ngược với `LatLng` trên web.
+3. Khu vực phi công đã lưu ở `service_area_geojson`. GeoJSON ghi [kinh độ, vĩ độ], ngược với `LatLng` trên web.
 
 ## Lịch sử phiên bản
 
@@ -183,3 +185,4 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | 0.5 | 25/12/2026 | Thêm quản lý vườn, thông tin cá nhân, hợp đồng (dời lịch, khiếu nại), giá và quy định. Khu vực bay dùng chung vườn và hợp đồng với các module này |
 | 0.6 | 25/12/2026 | Đổi nền bản đồ sang ảnh vệ tinh Esri, có nút chuyển sang bản đồ đường phố. Màu ranh vùng cấm và vườn đổi theo nền cho dễ thấy |
 | 0.7 | 25/12/2026 | Menu: khối có mục con bấm để sổ ra. Trang danh sách người dùng và danh sách đối tác thành mục con đầu tiên |
+| 0.8 | 25/12/2026 | Đổi "đối tác" thành "phi công", đường dẫn `/doi-tac` thành `/phi-cong`. Trang giá bỏ hai nhóm "Tạo hợp đồng và thực hiện", "Vườn và giấy tờ". Ghi rõ thuốc luôn do khách chuẩn bị |

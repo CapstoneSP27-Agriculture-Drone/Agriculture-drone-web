@@ -40,7 +40,7 @@ export default function ZoneMap({ zones, gardens, serviceAreas, hitGardenIds, se
   useEffect(() => {
     const { map, destroy } = createBaseMap(host.current!);
     mapRef.current = map;
-    // Khu vực đối tác luôn nằm dưới vùng cấm và vườn, dù bật sau.
+    // Khu vực phi công luôn nằm dưới vùng cấm và vườn, dù bật sau.
     map.createPane('service').style.zIndex = '350';
     map.on('click', (e) => clickMap(e.latlng));
     return destroy;

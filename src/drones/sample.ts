@@ -37,7 +37,7 @@ const PARTNERS = {
   loan: partner('loan', 'Lê Thị Kim Loan', 'Đồng Tháp', '103', 610),
   khanh: partner('khanh', 'Phan Quốc Khánh', 'Vĩnh Long', '104', 88),
   danh: partner('danh', 'Huỳnh Công Danh', 'Cà Mau', '105', 340),
-  htx: partner('htx', 'HTX Tân Phước Hưng', 'Cần Thơ', '106', 505),
+  htx: partner('htx', 'Trần Phước Hưng', 'Cần Thơ', '106', 505),
   dat: partner('dat', 'Võ Thành Đạt', 'Đồng Tháp', '107', 190),
   hien: partner('hien', 'Đặng Minh Hiển', 'An Giang', '108', 365, 'BASIC_UNDER_2KG'),
   son: partner('son', 'Bùi Ngọc Sơn', 'Vĩnh Long', '109', 275),

@@ -83,8 +83,8 @@ export function UserDetail({ id, backTo, onChanged }: Props) {
           <dd>{formatDate(user.createdAt)}</dd>
         </dl>
         {user.role === 'PARTNER' && (
-          <Link to={`/doi-tac/${user.id}`} className="button button-quiet facts-link">
-            Mở hồ sơ đối tác
+          <Link to={`/phi-cong/${user.id}`} className="button button-quiet facts-link">
+            Mở hồ sơ phi công
           </Link>
         )}
       </section>

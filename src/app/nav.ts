@@ -16,10 +16,10 @@ export const NAV: NavBlock[] = [
     ],
   },
   {
-    label: 'Quản lý đối tác',
+    label: 'Quản lý phi công',
     items: [
-      { to: '/doi-tac', label: 'Danh sách đối tác' },
-      { to: '/doi-tac/drone', label: 'Quản lý drone' },
+      { to: '/phi-cong', label: 'Danh sách phi công' },
+      { to: '/phi-cong/drone', label: 'Quản lý drone' },
     ],
   },
   { to: '/hop-dong', label: 'Quản lý hợp đồng' },
@@ -27,7 +27,7 @@ export const NAV: NavBlock[] = [
   { to: '/gia-va-quy-dinh', label: 'Giá và quy định' },
 ];
 
-/** Mục khớp sâu nhất: /doi-tac/<id> thuộc danh sách đối tác, còn /doi-tac/drone/<id> thuộc drone. */
+/** Mục khớp sâu nhất: /phi-cong/<id> thuộc danh sách phi công, còn /phi-cong/drone/<id> thuộc drone. */
 export function findPlace(pathname: string): { block: string; to: string } | undefined {
   return NAV.flatMap((block) =>
     ('items' in block ? block.items : [block]).map(({ to }) => ({ block: block.label, to })),

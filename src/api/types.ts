@@ -6,7 +6,7 @@ export type KycStatus = 'UNSUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
 export type VerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type OperationalStatus = 'ACTIVE' | 'LOWER_PRIORITY' | 'SUSPENDED';
 export type LicenseClass = 'BASIC_UNDER_2KG' | 'EQUIPMENT_CONTROL';
-/** Trạng thái đối tác theo FLOWS_SPEC §6.2, backend tính sẵn ở stateLabel. */
+/** Trạng thái phi công theo FLOWS_SPEC §6.2, backend tính sẵn ở stateLabel. */
 export type PartnerState = 'SUBMITTED' | 'ACTIVE' | 'DOC_REJECTED' | 'SUSPENDED';
 /** Trạng thái drone theo FLOWS_SPEC §6.2. */
 export type DroneState = 'SUBMITTED' | 'APPROVED' | 'DOC_REJECTED' | 'INACTIVE';

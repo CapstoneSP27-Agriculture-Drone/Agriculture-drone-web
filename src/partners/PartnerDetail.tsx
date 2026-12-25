@@ -52,7 +52,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
   const { profile, documents } = data;
   const state = PARTNER_TAG[profile.stateLabel];
   const name = profile.displayName;
-  // Đối tác đang tạm ngưng mà nộp lại hồ sơ thì backend vẫn ghi SUSPENDED; duyệt hồ sơ mới sẽ mở lại luôn.
+  // Phi công đang tạm ngưng mà nộp lại hồ sơ thì backend vẫn ghi SUSPENDED; duyệt hồ sơ mới sẽ mở lại luôn.
   const waiting = profile.verificationStatus === 'PENDING';
   const stuck = reactivateBlockers(profile, today);
 
@@ -67,7 +67,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
         </Tag>
       </div>
 
-      {/* Backend giữ lại lý do cũ sau khi mở lại, nên chỉ hiện khi đối tác đang bị chặn. */}
+      {/* Backend giữ lại lý do cũ sau khi mở lại, nên chỉ hiện khi phi công đang bị chặn. */}
       {(profile.stateLabel === 'DOC_REJECTED' || profile.stateLabel === 'SUSPENDED') && profile.verificationNote && (
         <p className="note">
           <b>Lý do: </b>
@@ -95,7 +95,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
       <section className="facts">
         <h3>Giấy tờ</h3>
         {documents.length === 0 ? (
-          <p className="quiet">Đối tác chưa nộp giấy tờ nào.</p>
+          <p className="quiet">Phi công chưa nộp giấy tờ nào.</p>
         ) : (
           documents.map((d) => (
             <div key={d.id} className="document-block">
@@ -120,12 +120,12 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
       <section className="facts">
         <h3>Drone</h3>
         {profile.drones.length === 0 ? (
-          <p className="quiet">Đối tác chưa khai drone nào.</p>
+          <p className="quiet">Phi công chưa khai drone nào.</p>
         ) : (
           <ul className="own-drones">
             {profile.drones.map((d) => (
               <li key={d.id}>
-                <Link to={`/doi-tac/drone/${d.id}`}>
+                <Link to={`/phi-cong/drone/${d.id}`}>
                   <b>
                     {d.brand} {d.modelName}
                   </b>
@@ -142,7 +142,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
         (suspending ? (
           <ReasonForm
             label="Lý do tạm ngưng"
-            help="Đối tác nhận được lý do này và không nhận đơn mới cho tới khi mở lại."
+            help="Phi công nhận được lý do này và không nhận đơn mới cho tới khi mở lại."
             submitLabel="Tạm ngưng"
             onSubmit={(reason) =>
               change(
@@ -156,7 +156,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
           <div className="decision">
             <div className="decision-buttons">
               <button type="button" className="button button-quiet" onClick={() => setSuspending(true)}>
-                Tạm ngưng đối tác
+                Tạm ngưng phi công
               </button>
             </div>
           </div>
@@ -186,7 +186,7 @@ export function PartnerDetail({ id, today, backTo, onChanged }: Props) {
       {waiting && (
         <Decision
           sticky
-          approveLabel="Duyệt đối tác"
+          approveLabel="Duyệt phi công"
           rejectLabel="Từ chối"
           blockers={partnerBlockers(profile, today)}
           onApprove={() => review({ decision: 'APPROVED' }, `Đã duyệt ${name}.`)}

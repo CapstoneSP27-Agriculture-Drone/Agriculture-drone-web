@@ -62,7 +62,7 @@ function RoleGate({ userId, children }: { userId: string; children: ReactNode })
   if (me.data.role !== 'ADMIN') {
     return (
       <Notice title="Tài khoản này không phải quản lý">
-        <p>Web chỉ dành cho nhân viên quản lý. Khách hàng và đối tác dùng app AgriDrone trên điện thoại.</p>
+        <p>Web chỉ dành cho nhân viên quản lý. Khách hàng và phi công dùng app AgriDrone trên điện thoại.</p>
         <SignOutButton />
       </Notice>
     );

@@ -147,7 +147,7 @@ function Fleet({ drones }: { drones: Drone[] }) {
             <span className="sr-only">Tìm drone</span>
             <input
               type="search"
-              placeholder="Model, serial, đối tác hoặc tỉnh"
+              placeholder="Model, serial, phi công hoặc tỉnh"
               value={query.search}
               onChange={(e) => setParam('tim', e.target.value, '')}
             />
@@ -185,7 +185,7 @@ function Fleet({ drones }: { drones: Drone[] }) {
             <thead>
               <tr>
                 <th scope="col">Drone</th>
-                <th scope="col">Đối tác</th>
+                <th scope="col">Phi công</th>
                 <th scope="col">Trạng thái</th>
                 {!LIVE && (
                   <>
@@ -206,7 +206,7 @@ function Fleet({ drones }: { drones: Drone[] }) {
           </table>
         ) : drones.length === 0 ? (
           <div className="no-rows">
-            <p>Chưa đối tác nào khai drone.</p>
+            <p>Chưa phi công nào khai drone.</p>
           </div>
         ) : (
           <div className="no-rows">
@@ -219,12 +219,12 @@ function Fleet({ drones }: { drones: Drone[] }) {
       </section>
 
       {selected ? (
-        <DroneDetail key={selected.id} drone={selected} today={today} backTo={`/doi-tac/drone?${params}`} />
+        <DroneDetail key={selected.id} drone={selected} today={today} backTo={`/phi-cong/drone?${params}`} />
       ) : (
         <section className="panel detail detail-missing">
           <p>{droneId ? 'Không tìm thấy drone này.' : 'Chưa có drone nào để xem.'}</p>
           {droneId && (
-            <Link to="/doi-tac/drone" className="button button-quiet">
+            <Link to="/phi-cong/drone" className="button button-quiet">
               Về danh sách drone
             </Link>
           )}
@@ -254,7 +254,7 @@ function DroneRow({
         <div className="cell-drone">
           <DroneGlyph layout={drone.layout} />
           <Link
-            to={{ pathname: `/doi-tac/drone/${drone.id}`, search }}
+            to={{ pathname: `/phi-cong/drone/${drone.id}`, search }}
             className="row-link"
             aria-current={selected ? 'true' : undefined}
           >

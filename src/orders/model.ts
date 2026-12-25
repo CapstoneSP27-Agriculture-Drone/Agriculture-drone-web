@@ -41,7 +41,7 @@ export interface Complaint {
   evidenceKeys: (string | null)[];
   sentAt: string;
   state: 'OPEN' | 'REJECTED' | 'REFUNDED';
-  /** Câu trả lời của quản lý, khách và đối tác cùng đọc. */
+  /** Câu trả lời của quản lý, khách và phi công cùng đọc. */
   answer: string | null;
   refundAmount: number;
 }
@@ -54,7 +54,7 @@ export interface FlightLog {
   photoKeys: (string | null)[];
 }
 
-/** Đối tác đã nhận đơn, cùng số liệu chốt lúc nhận. Bảng giá đổi sau đó thì hợp đồng này không đổi theo. */
+/** Phi công đã nhận đơn, cùng số liệu chốt lúc nhận. Bảng giá đổi sau đó thì hợp đồng này không đổi theo. */
 export interface Assignment {
   partnerId: string;
   partnerName: string;
@@ -64,7 +64,7 @@ export interface Assignment {
   distanceKm: number;
   workHours: number;
   estimatedFlightKm: number;
-  /** Giấy phép bay của đối tác: dời lịch trong thời hạn này thì không cần đủ 7 ngày. */
+  /** Giấy phép bay của phi công: dời lịch trong thời hạn này thì không cần đủ 7 ngày. */
   flightPermit: { from: string; to: string } | null;
   quote: Quote;
   rates: { pricePerFlightKm: number; commissionRate: number };
@@ -85,6 +85,7 @@ export interface Order {
   customerName: string;
   customerPhone: string;
   flightDate: string;
+  /** Lời khách dặn thêm, có thể trống. Thuốc luôn do khách chuẩn bị nên không có trường ai lo thuốc. */
   pesticideNote: string;
   createdAt: string;
   state: OrderState;
@@ -94,7 +95,7 @@ export interface Order {
   assignment: Assignment | null;
   flightLog: FlightLog | null;
   payments: Payment[];
-  /** HELD: sàn đang giữ, RELEASED: đã ghi nhận cho đối tác. */
+  /** HELD: sàn đang giữ, RELEASED: đã ghi nhận cho phi công. */
   earning: 'HELD' | 'RELEASED' | null;
   cancelReason: CancelReason | null;
   reschedule: Reschedule | null;
@@ -103,7 +104,7 @@ export interface Order {
 }
 
 export const ORDER_STATE_LABEL: Record<OrderState, string> = {
-  PENDING_PARTNER: 'Đang tìm đối tác',
+  PENDING_PARTNER: 'Đang tìm phi công',
   AWAITING_DEPOSIT: 'Chờ đặt cọc',
   SCHEDULED: 'Đã lên lịch',
   IN_PROGRESS: 'Đang phun',
@@ -115,10 +116,10 @@ export const ORDER_STATE_LABEL: Record<OrderState, string> = {
 };
 
 export const CANCEL_LABEL: Record<CancelReason, string> = {
-  NO_PARTNER: 'Không có đối tác nhận',
+  NO_PARTNER: 'Không có phi công nhận',
   HOLD_EXPIRED: 'Khách không đặt cọc kịp',
   CUSTOMER_CANCEL: 'Khách hủy',
-  PARTNER_CANCEL: 'Đối tác hủy',
+  PARTNER_CANCEL: 'Phi công hủy',
 };
 
 export const PAYMENT_LABEL: Record<Payment['type'], string> = { DEPOSIT: 'Đặt cọc', FINAL: 'Trả phần còn lại', REFUND: 'Hoàn cho khách' };
@@ -137,7 +138,7 @@ export const isOverdue = (order: Order, now: string) =>
 export const blockedCustomerIds = (orders: Order[], now: string) =>
   new Set(orders.filter((o) => isOverdue(o, now)).map((o) => o.customerId));
 
-/** Số tiền cuối của hợp đồng, có sau khi đối tác nhập nhật ký bay. */
+/** Số tiền cuối của hợp đồng, có sau khi phi công nhập nhật ký bay. */
 export function settlementOf(order: Order, refunded = order.complaint?.refundAmount ?? 0): Settlement | null {
   const { assignment, flightLog } = order;
   if (!assignment || flightLog?.distanceKm == null) return null;
@@ -159,12 +160,12 @@ interface RescheduleContext {
   today: string;
 }
 
-/** Lý do không dời được sang ngày đối tác đề xuất. Mảng rỗng nghĩa là dời được. */
+/** Lý do không dời được sang ngày phi công đề xuất. Mảng rỗng nghĩa là dời được. */
 export function rescheduleBlockers(order: Order, { gardenRing, zones, orders, rules, today }: RescheduleContext): string[] {
   const { assignment, reschedule } = order;
   if (!assignment || !reschedule) return [];
   const date = reschedule.newDate;
-  if (date <= today) return ['Ngày đề xuất đã tới hoặc đã qua, đối tác cần đề xuất ngày khác.'];
+  if (date <= today) return ['Ngày đề xuất đã tới hoặc đã qua, phi công cần đề xuất ngày khác.'];
 
   const blockers = zones
     .filter((z) => isActiveOn(z, date) && ringsIntersect(z.ring, gardenRing))
@@ -179,13 +180,13 @@ export function rescheduleBlockers(order: Order, { gardenRing, zones, orders, ru
   );
   const hours = others.reduce((sum, o) => sum + o.assignment!.workHours, assignment.workHours);
   if (hours > rules.dailyWorkHours) {
-    blockers.push(`Hôm đó đối tác phải phun ${formatNumber(hours)} giờ, quá mức ${formatNumber(rules.dailyWorkHours)} giờ mỗi ngày.`);
+    blockers.push(`Hôm đó phi công phải phun ${formatNumber(hours)} giờ, quá mức ${formatNumber(rules.dailyWorkHours)} giờ mỗi ngày.`);
   }
 
   const permit = assignment.flightPermit;
   const permitted = permit !== null && permit.from <= date && date <= permit.to;
   if (daysUntil(date, today) < rules.minLeadDays && !permitted) {
-    blockers.push(`Ngày mới còn dưới ${rules.minLeadDays} ngày và nằm ngoài thời hạn giấy phép bay của đối tác.`);
+    blockers.push(`Ngày mới còn dưới ${rules.minLeadDays} ngày và nằm ngoài thời hạn giấy phép bay của phi công.`);
   }
   return blockers;
 }
@@ -218,7 +219,7 @@ export const maxRefund = (order: Order) => {
   return paid.reduce((sum, p) => sum + (p.type === 'REFUND' ? -p.amount : p.amount), 0);
 };
 
-/** refund = 0 là từ chối khiếu nại. Cả hai trường hợp hợp đồng về Hoàn tất và ghi nhận thu nhập cho đối tác. */
+/** refund = 0 là từ chối khiếu nại. Cả hai trường hợp hợp đồng về Hoàn tất và ghi nhận thu nhập cho phi công. */
 export function resolveComplaint(order: Order, refund: number, answer: string, now: string): Order {
   if (order.state !== 'DISPUTED' || !order.complaint) return order;
   return {

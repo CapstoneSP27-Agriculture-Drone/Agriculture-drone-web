@@ -6,8 +6,9 @@ import { plain } from '../drones/model';
 
 export const ROLE_LABEL: Record<Role, string> = {
   FARMER: 'Khách hàng',
-  PARTNER: 'Đối tác',
-  PILOT: 'Phi công',
+  PARTNER: 'Phi công',
+  // Backend còn vai trò này, FLOWS_SPEC không có. Ghi rõ mã để không lẫn với PARTNER.
+  PILOT: 'Phi công (PILOT)',
   ADMIN: 'Quản lý',
 };
 

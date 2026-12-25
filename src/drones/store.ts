@@ -9,8 +9,8 @@ import { droneFrom, type CropType, type Drone } from './model';
 const PARALLEL = 6;
 
 /**
- * Backend chưa có API liệt kê mọi drone, nên phải mở từng đối tác có drone để gom lại.
- * Vài trăm đối tác trở lên sẽ chậm: khi backend có GET /admin/drones thì thay hàm này.
+ * Backend chưa có API liệt kê mọi drone, nên phải mở từng phi công có drone để gom lại.
+ * Vài trăm phi công trở lên sẽ chậm: khi backend có GET /admin/drones thì thay hàm này.
  */
 async function loadDrones(): Promise<Drone[]> {
   if (!LIVE) return (await import('../api/sample')).sampleDrones();
@@ -32,7 +32,7 @@ export function useDrones() {
 
 export function useDroneActions() {
   const queryClient = useQueryClient();
-  // Duyệt drone đổi cả số drone đã duyệt ở trang đối tác.
+  // Duyệt drone đổi cả số drone đã duyệt ở trang phi công.
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['drones'] }),

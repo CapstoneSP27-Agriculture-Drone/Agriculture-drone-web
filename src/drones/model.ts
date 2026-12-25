@@ -142,11 +142,11 @@ export function approvalBlockers(drone: Drone, today: string): string[] {
     blockers.push('Giấy đăng ký drone đã hết hạn.');
   }
   if (drone.partner.licenseClass === null || drone.partner.licenseExpiryDate === null) {
-    blockers.push('Đối tác chưa nộp đủ giấy phép điều khiển.');
+    blockers.push('Phi công chưa nộp đủ giấy phép điều khiển.');
     return blockers;
   }
   if (daysUntil(drone.partner.licenseExpiryDate, today) < 0) {
-    blockers.push('Giấy phép điều khiển của đối tác đã hết hạn.');
+    blockers.push('Giấy phép điều khiển của phi công đã hết hạn.');
   }
   if (
     drone.maxTakeoffWeightKg >= EQUIPMENT_LICENSE_FROM_KG &&
@@ -157,7 +157,7 @@ export function approvalBlockers(drone: Drone, today: string): string[] {
   return blockers;
 }
 
-/** Drone đang hoạt động nhưng đối tác vừa khai thêm cây, cây đó cần duyệt riêng. */
+/** Drone đang hoạt động nhưng phi công vừa khai thêm cây, cây đó cần duyệt riêng. */
 export function hasNewCropToReview(drone: Drone): boolean {
   return drone.stateLabel === 'APPROVED' && drone.crops.some((c) => c.state === 'SUBMITTED');
 }

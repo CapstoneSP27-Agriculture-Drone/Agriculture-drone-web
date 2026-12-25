@@ -41,7 +41,7 @@ export function PartnerPage() {
 
   const rows = list.data?.items ?? [];
   const selectedId = partnerId ?? rows[0]?.partnerId;
-  const urlOf = (id: string) => ({ pathname: `/doi-tac/${id}`, search: params.toString() });
+  const urlOf = (id: string) => ({ pathname: `/phi-cong/${id}`, search: params.toString() });
 
   function go(changes: { loc?: string; trang?: number }) {
     const next = new URLSearchParams(params);
@@ -56,11 +56,11 @@ export function PartnerPage() {
 
   return (
     <div className="drone-page" data-chosen={partnerId !== undefined}>
-      <title>Quản lý đối tác | AgriDrone</title>
+      <title>Quản lý phi công | AgriDrone</title>
       <section className="panel fleet" aria-labelledby="partners-title">
         <h1 id="partners-title">
           <i>Trong hệ thống có</i>
-          <b>{total === undefined ? 'đối tác' : `${total} đối tác`}</b>
+          <b>{total === undefined ? 'phi công' : `${total} phi công`}</b>
         </h1>
 
         <div className="filters" role="group" aria-label="Lọc theo tình trạng hồ sơ">
@@ -78,10 +78,10 @@ export function PartnerPage() {
         </div>
 
         {!list.data ? (
-          <LoadState what="đối tác" error={list.error} retry={() => void list.refetch()} />
+          <LoadState what="phi công" error={list.error} retry={() => void list.refetch()} />
         ) : rows.length === 0 ? (
           <div className="no-rows">
-            <p>{page > 0 ? 'Trang này không còn đối tác nào.' : 'Không có đối tác nào ở mục này.'}</p>
+            <p>{page > 0 ? 'Trang này không còn phi công nào.' : 'Không có phi công nào ở mục này.'}</p>
             {(page > 0 || filter !== 'ALL') && (
               <button type="button" className="button button-quiet" onClick={() => setParams({}, { replace: true })}>
                 Xem tất cả
@@ -93,7 +93,7 @@ export function PartnerPage() {
             <table className="list" aria-busy={list.isPlaceholderData}>
               <thead>
                 <tr>
-                  <th scope="col">Đối tác</th>
+                  <th scope="col">Phi công</th>
                   <th scope="col">Trạng thái</th>
                   <th scope="col">Drone đã duyệt</th>
                   <th scope="col">Hạn giấy phép</th>
@@ -139,12 +139,12 @@ export function PartnerPage() {
           key={selectedId}
           id={selectedId}
           today={today}
-          backTo={{ pathname: '/doi-tac', search: params.toString() }}
+          backTo={{ pathname: '/phi-cong', search: params.toString() }}
           onChanged={() => void navigate(urlOf(selectedId), { replace: true })}
         />
       ) : (
         <section className="panel detail detail-missing">
-          <p>Chọn một đối tác để xem.</p>
+          <p>Chọn một phi công để xem.</p>
         </section>
       )}
     </div>

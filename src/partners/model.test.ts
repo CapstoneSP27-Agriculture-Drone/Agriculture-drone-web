@@ -11,7 +11,7 @@ const profile = (over: Partial<PartnerProfile> = {}): PartnerProfile => ({
   ...over,
 });
 
-describe('điều kiện duyệt đối tác', () => {
+describe('điều kiện duyệt phi công', () => {
   it('giấy phép hết hạn đúng hôm nay vẫn duyệt được', () => {
     expect(partnerBlockers(profile(), TODAY)).toEqual([]);
   });

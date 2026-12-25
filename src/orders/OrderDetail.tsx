@@ -130,9 +130,9 @@ export function OrderDetail({ order, orders, today, now, backTo }: Props) {
           </dd>
           {assignment ? (
             <>
-              <dt>Đối tác</dt>
+              <dt>Phi công</dt>
               <dd>
-                <Link to={`/doi-tac/${assignment.partnerId}`} className="text-link">
+                <Link to={`/phi-cong/${assignment.partnerId}`} className="text-link">
                   {assignment.partnerName}
                 </Link>
                 <small>
@@ -141,19 +141,22 @@ export function OrderDetail({ order, orders, today, now, backTo }: Props) {
               </dd>
               <dt>Drone</dt>
               <dd>
-                <Link to={`/doi-tac/drone/${assignment.droneId}`} className="text-link">
+                <Link to={`/phi-cong/drone/${assignment.droneId}`} className="text-link">
                   {assignment.droneName}
                 </Link>
               </dd>
             </>
           ) : (
             <>
-              <dt>Đối tác đã báo</dt>
+              <dt>Phi công đã báo</dt>
               <dd>{order.notifiedPartners === 0 ? 'Không có ai phù hợp' : `${order.notifiedPartners} người`}</dd>
             </>
           )}
-          <dt>Ghi chú thuốc</dt>
-          <dd>{order.pesticideNote}</dd>
+          <dt>Thuốc</dt>
+          <dd>
+            Khách chuẩn bị
+            {order.pesticideNote && <small>{order.pesticideNote}</small>}
+          </dd>
           {order.dueAt && (
             <>
               <dt>{DUE_LABEL[order.state]}</dt>
@@ -183,7 +186,7 @@ export function OrderDetail({ order, orders, today, now, backTo }: Props) {
           sticky
           approveLabel="Đồng ý dời"
           rejectLabel="Không đồng ý"
-          rejectHelp="Đối tác đọc lý do này rồi đề xuất ngày khác hoặc hủy. Ngày bay cũ vẫn giữ."
+          rejectHelp="Phi công đọc lý do này rồi đề xuất ngày khác hoặc hủy. Ngày bay cũ vẫn giữ."
           blockers={
             garden ? rescheduleBlockers(order, { gardenRing: garden.ring, zones, orders, rules: params, today }) : []
           }
@@ -257,7 +260,7 @@ function Money({ order, assignment }: { order: Order; assignment: Assignment }) 
             <dt>Hoa hồng của sàn, {formatNumber(rates.commissionRate * 100)}%</dt>
             <dd>{formatMoney(settled.commission)}</dd>
             <dt>
-              Đối tác nhận
+              Phi công nhận
               {order.earning && <small>{order.earning === 'HELD' ? 'Sàn đang giữ' : 'Đã ghi nhận'}</small>}
             </dt>
             <dd>{formatMoney(settled.earning)}</dd>

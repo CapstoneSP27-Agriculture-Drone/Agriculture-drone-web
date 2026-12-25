@@ -30,10 +30,10 @@ export const SAMPLE_ZONES: NoFlyZone[] = [
 
 const area = (partner: string, center: LatLng, radiusKm: number): ServiceArea => ({ partner, ring: circleRing(center, radiusKm) });
 
-/** Khu vực phục vụ do đối tác tự khai (Partner.service_area). */
+/** Khu vực phục vụ do phi công tự khai (Partner.service_area). */
 export const SAMPLE_SERVICE_AREAS: ServiceArea[] = [
   area('Nguyễn Hữu Tài', [10.13, 105.55], 25),
-  area('HTX Tân Phước Hưng', [9.94, 105.74], 30),
+  area('Trần Phước Hưng', [9.94, 105.74], 30),
   area('Trần Văn Phúc', [10.4, 105.38], 28),
   area('Lê Thị Kim Loan', [10.5, 105.66], 22),
   area('Võ Thành Đạt', [10.36, 105.78], 20),

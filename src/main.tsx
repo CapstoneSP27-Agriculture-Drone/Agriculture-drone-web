@@ -25,12 +25,12 @@ const router = createBrowserRouter([
   {
     element: <Shell />,
     children: [
-      { path: '/', element: <Navigate to="/doi-tac/drone" replace /> },
+      { path: '/', element: <Navigate to="/phi-cong/drone" replace /> },
       { path: '/nguoi-dung/:userId?', element: <UserPage /> },
       { path: '/nguoi-dung/vuon/:gardenId?', element: <GardenPage /> },
       { path: '/nguoi-dung/thong-tin-ca-nhan/:userId?', element: <ProfilePage /> },
-      { path: '/doi-tac/:partnerId?', element: <PartnerPage /> },
-      { path: '/doi-tac/drone/:droneId?', element: <DronePage /> },
+      { path: '/phi-cong/:partnerId?', element: <PartnerPage /> },
+      { path: '/phi-cong/drone/:droneId?', element: <DronePage /> },
       { path: '/hop-dong/:orderId?', element: <OrderPage /> },
       { path: '/khu-vuc-bay/:zoneId?/:mode?', element: <ZonePage /> },
       { path: '/gia-va-quy-dinh', element: <SettingsPage /> },
