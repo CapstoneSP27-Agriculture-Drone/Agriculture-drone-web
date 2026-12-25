@@ -2,9 +2,9 @@
  * DỮ LIỆU MẪU để dựng giao diện. Người, số điện thoại, số giấy tờ và đánh giá đều là bịa.
  * Ngày tính lùi/tới từ hôm nay để các trường hợp "sắp hết hạn", "đã hết hạn" luôn đúng.
  */
-import type { AirframeLayout, CropCapability, CropType, Drone, DroneState, Review } from './model';
+import { todayInVietnam, type AirframeLayout, type CropCapability, type CropType, type Drone, type DroneState, type Review } from './model';
 
-export const dayFromNow = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+export const dayFromNow = (n: number) => todayInVietnam(new Date(Date.now() + n * 86_400_000));
 
 const MODELS = {
   T50: { brand: 'DJI', modelName: 'Agras T50', layout: 'quad-coaxial', maxTakeoffWeightKg: 92, tankCapacityL: 40 },

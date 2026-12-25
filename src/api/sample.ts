@@ -4,6 +4,7 @@
  */
 import { approveDrone, rejectDrone, reviewCrop, type CropType, type Drone } from '../drones/model';
 import { dayFromNow, SAMPLE_DRONES } from '../drones/sample';
+import { CUSTOMERS } from '../users/customers';
 import { ApiError } from './client';
 import type {
   AccountStatus,
@@ -75,6 +76,7 @@ let users: UserResponse[] = [
   user('kh-khoa', 'Trương Đăng Khoa', '203', 'Vĩnh Long', 'REJECTED', 6, { kycNote: 'Ảnh mặt sau CCCD bị lóa, không đọc được.' }),
   user('kh-moi', '', '204', '', 'UNSUBMITTED', 0, { fullName: null, province: null }),
   user('kh-luc', 'Hồ Tấn Lực', '205', 'An Giang', 'APPROVED', 90, { status: 'LOCKED' }),
+  ...Object.values(CUSTOMERS).map((c, i) => user(c.id, c.name, c.phone.slice(-3), c.province, 'APPROVED', 60 + i * 23)),
   ...partners.map((p) =>
     user(p.id, p.displayName, p.contactPhone.slice(-3), p.province, 'APPROVED', p.sent, { role: 'PARTNER' }),
   ),

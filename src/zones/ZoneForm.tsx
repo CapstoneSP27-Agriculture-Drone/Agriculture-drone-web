@@ -1,14 +1,16 @@
 import { ArrowLeft } from 'lucide-react';
-import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
+import { Field } from '../app/Field';
 import { formatNumber } from '../drones/model';
-import { areaKm2, draftErrors, draftRing, type DraftErrors, type UpcomingOrder, type ZoneDraft } from './model';
+import type { Order } from '../orders/model';
+import { areaKm2, draftErrors, draftRing, type DraftErrors, type ZoneDraft } from './model';
 import { BlockedOrders, focusOnMount } from './ZoneDetail';
 
 interface Props {
   draft: ZoneDraft;
   isNew: boolean;
-  blockedOrders: UpcomingOrder[];
+  blockedOrders: Order[];
   onChange: (draft: ZoneDraft) => void;
   onCancel: () => void;
   onSave: (draft: ZoneDraft) => void;
@@ -177,27 +179,5 @@ export function ZoneForm({ draft, isNew, blockedOrders, onChange, onCancel, onSa
         </button>
       </div>
     </form>
-  );
-}
-
-interface FieldProps {
-  label: string;
-  error?: string;
-  invalid?: boolean;
-  children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined }) => ReactNode;
-}
-
-function Field({ label, error, invalid = false, children }: FieldProps) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children({ id, 'aria-invalid': invalid || Boolean(error), 'aria-describedby': error ? `${id}-error` : undefined })}
-      {error && (
-        <p id={`${id}-error`} data-tone="bad">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

@@ -17,7 +17,8 @@ export interface NoFlyZone {
   validTo: string | null;
 }
 
-export interface Garden {
+/** Phần của vườn mà bản đồ cần; đủ thông tin ở src/gardens/model.ts. */
+export interface MapGarden {
   id: string;
   name: string;
   owner: string;
@@ -26,17 +27,10 @@ export interface Garden {
   ring: LatLng[];
 }
 
-/** Các trạng thái hợp đồng chưa bay (FLOWS_SPEC §6.3), tức là còn có thể vướng vùng cấm. */
-export type OpenOrderState = 'PENDING_PARTNER' | 'AWAITING_DEPOSIT' | 'SCHEDULED';
-
-export interface UpcomingOrder {
-  id: string;
-  code: string;
+/** Phần của hợp đồng chưa bay mà vùng cấm cần biết; đủ thông tin ở src/orders/model.ts. */
+export interface PlannedFlight {
   gardenId: string;
   flightDate: string;
-  state: OpenOrderState;
-  /** null khi chưa có đối tác nhận. */
-  partner: string | null;
 }
 
 export interface ServiceArea {
@@ -50,12 +44,6 @@ export const ZONE_STATE_LABEL: Record<ZoneState, string> = {
   ACTIVE: 'Đang cấm',
   UPCOMING: 'Sắp cấm',
   ENDED: 'Đã hết hạn',
-};
-
-export const ORDER_STATE_LABEL: Record<OpenOrderState, string> = {
-  PENDING_PARTNER: 'Đang tìm đối tác',
-  AWAITING_DEPOSIT: 'Chờ đặt cọc',
-  SCHEDULED: 'Đã lên lịch',
 };
 
 /* Thời hạn */
@@ -102,7 +90,7 @@ function segmentsMeet(a: LatLng, b: LatLng, c: LatLng, d: LatLng): boolean {
 
 const edges = (ring: LatLng[]) => ring.map((p, i): [LatLng, LatLng] => [p, ring[(i + 1) % ring.length]!]);
 
-function contains(ring: LatLng[], p: LatLng): boolean {
+export function contains(ring: LatLng[], p: LatLng): boolean {
   let inside = false;
   for (const [a, b] of edges(ring)) {
     if (a[0] > p[0] !== b[0] > p[0] && p[1] < ((b[1] - a[1]) * (p[0] - a[0])) / (b[0] - a[0]) + a[1]) {
@@ -159,12 +147,12 @@ export function asCircle(ring: LatLng[]): { center: LatLng; radiusKm: number } |
 
 type ZoneShape = Pick<NoFlyZone, 'ring' | 'validFrom' | 'validTo'>;
 
-export function gardensInside(ring: LatLng[], gardens: Garden[]): Garden[] {
+export function gardensInside<T extends MapGarden>(ring: LatLng[], gardens: T[]): T[] {
   return gardens.filter((g) => ringsIntersect(ring, g.ring));
 }
 
-/** Hợp đồng chưa bay, có ngày bay rơi vào thời gian cấm và vườn giao với vùng. */
-export function ordersBlocked(zone: ZoneShape, orders: UpcomingOrder[], gardens: Garden[], today: string): UpcomingOrder[] {
+/** Lọc trong các hợp đồng chưa bay: có ngày bay rơi vào thời gian cấm và vườn giao với vùng. */
+export function ordersBlocked<T extends PlannedFlight>(zone: ZoneShape, orders: T[], gardens: MapGarden[], today: string): T[] {
   const inside = new Set(gardensInside(zone.ring, gardens).map((g) => g.id));
   return orders
     .filter((o) => inside.has(o.gardenId) && o.flightDate >= today && isActiveOn(zone, o.flightDate))

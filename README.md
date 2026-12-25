@@ -1,12 +1,12 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.4** · cập nhật 24/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.5** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và đối tác dùng app mobile.
 
-> Bản 0.4 có hai chế độ. Điền `.env.local` thì đăng nhập và dùng dữ liệu của backend; để trống thì chạy bằng **dữ liệu mẫu** như trước, tải lại trang là về ban đầu.
+> Web có hai chế độ. Điền `.env.local` thì đăng nhập và dùng dữ liệu của backend; để trống thì chạy bằng **dữ liệu mẫu** như trước, tải lại trang là về ban đầu.
 >
-> Module khu vực bay vẫn dùng dữ liệu mẫu ở cả hai chế độ. Ranh vùng cấm bay là số liệu bịa, **không dùng để quyết định bay thật**.
+> Vườn, hợp đồng, khu vực bay, giá và quy định vẫn dùng **dữ liệu mẫu ở cả hai chế độ** vì backend chưa có API. Thao tác ở các module này chỉ nằm trong trình duyệt, không gửi đi đâu. Ranh vùng cấm bay là số liệu bịa, **không dùng để quyết định bay thật**.
 
 ## Chạy
 
@@ -29,24 +29,40 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 | --- | --- |
 | `npm run build` | Kiểm tra kiểu rồi build ra `dist/` |
 | `npm run lint` | ESLint |
-| `npm test` | Test luật duyệt, vùng cấm bay, lọc, sắp xếp, ô đăng nhập, câu báo lỗi |
+| `npm test` | Test luật duyệt, công thức tiền, dời lịch, khiếu nại, vùng cấm bay, lọc, ô nhập, câu báo lỗi |
 
 ## Module
 
 | Module | Đường dẫn | Tình trạng |
 | --- | --- | --- |
 | Quản lý người dùng | `/nguoi-dung` | Nối backend |
-| Quản lý vườn | `/nguoi-dung/vuon` | Để trống |
-| Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Để trống |
+| Quản lý vườn | `/nguoi-dung/vuon` | Xong giao diện, backend chưa có API |
+| Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Nối backend, phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
 | Quản lý đối tác | `/doi-tac` | Nối backend |
 | Quản lý drone | `/doi-tac/drone` | Nối backend, còn thiếu đánh giá và cặp drone–cây |
+| Quản lý hợp đồng | `/hop-dong` | Xong giao diện, backend chưa có API |
 | Quản lý khu vực bay | `/khu-vuc-bay` | Xong giao diện, backend chưa có API |
+| Giá và quy định | `/gia-va-quy-dinh` | Xong giao diện, backend chưa có API |
 
 ## Quản lý người dùng
 
 - Danh sách theo trang, lọc theo tình trạng xác minh danh tính.
 - Xem giấy tờ tùy thân, duyệt hoặc từ chối kèm lý do. Ảnh nằm ở kho riêng tư, chỉ tải khi mở hồ sơ.
 - Khóa và mở khóa tài khoản, có hỏi lại. Không khóa được tài khoản quản lý.
+
+## Quản lý vườn
+
+- Danh sách vườn, vườn chờ duyệt đứng đầu, ai gửi trước xem trước. Lọc theo tình trạng, cây, lệch diện tích.
+- Bản đồ ranh vườn và vị trí chụp từng ảnh; ảnh chụp ngoài ranh hiện màu đỏ.
+- Duyệt hoặc từ chối kèm lý do. Không duyệt được khi vườn chạm vùng đang cấm bay hoặc chưa đủ ảnh chụp trong ranh.
+- Diện tích khai lệch số đo quá mức cho phép thì gắn cờ, không chặn duyệt.
+
+Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4, 6.1 và 7.1.
+
+## Quản lý thông tin cá nhân
+
+- Tra cứu liên hệ của mọi người dùng theo tên, điện thoại, email, tỉnh; lọc người còn thiếu thông tin. Chỉ xem, không sửa.
+- Web tải hết danh sách rồi mới tìm, vì backend chưa có tham số tìm kiếm.
 
 ## Quản lý đối tác
 
@@ -62,7 +78,25 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 - Duyệt hoặc từ chối drone và từng cặp drone–cây. Từ chối phải có lý do. Không duyệt được khi giấy tờ hết hạn hoặc sai hạng giấy phép.
 - Điểm của một drone tính từ đánh giá của các hợp đồng do chính drone đó phun.
 
-Luật lấy từ `FLOWS_SPEC.md` 0.4, mục 6.2, 7.7 và 9.2.
+Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 6.2, 7.7 và 9.2.
+
+## Quản lý hợp đồng
+
+- Danh sách hợp đồng, việc cần xử lý đứng đầu. Lọc theo việc chờ duyệt dời lịch, có khiếu nại, trả tiền trễ và theo trạng thái.
+- Duyệt dời lịch: không đồng ý được khi ngày mới rơi vào vùng cấm bay, chưa đủ ngày báo trước mà không có giấy phép bay còn hạn, hoặc đối tác đã kín giờ. Từ chối thì giữ ngày cũ.
+- Xử lý khiếu nại: hoàn một phần hoặc từ chối, luôn kèm câu trả lời. Hoàn tiền thì hoa hồng và thu nhập đối tác tính lại trên số còn lại.
+- Chi tiết: bảng tính tiền, các khoản thanh toán, nhật ký bay, diễn biến.
+
+Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 6.3, 7.4, 7.5 và 9.
+
+## Giá và quy định
+
+- Sửa giá, lượng nước, dung sai bay theo cây; thêm cây; ngừng nhận một cây. Sửa các tham số chung ở mục 4 của spec.
+- Khung bên phải tính thử một hợp đồng theo giá đang sửa và liệt kê giá trị cũ, mới trước khi lưu.
+- Giá mới chỉ áp dụng cho báo giá tính sau khi lưu.
+- Lượng nước ban đầu lấy số giữa của khoảng ghi trong spec. Dung sai bay chưa vào công thức tiền vì nhóm chưa chốt.
+
+Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4 và 9.
 
 ## Quản lý khu vực bay
 
@@ -72,26 +106,31 @@ Luật lấy từ `FLOWS_SPEC.md` 0.4, mục 6.2, 7.7 và 9.2.
 - Vùng đang cấm thì kết thúc sớm chứ không xóa, để còn tra lại. Chỉ xóa được vùng chưa bắt đầu.
 - Bật thêm được lớp khu vực đối tác nhận bay (`service_area`).
 
-Luật lấy từ `FLOWS_SPEC.md` 0.4, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec chưa nói phải làm gì khi vùng cấm mới trùng hợp đồng đã lên lịch; web chỉ liệt kê ra cho quản lý xử lý.
+Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec chưa nói phải làm gì khi vùng cấm mới trùng hợp đồng đã lên lịch; web chỉ liệt kê ra cho quản lý xử lý.
 
-Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy thật cần đổi sang nhà cung cấp có cam kết dịch vụ (sửa ở `src/zones/ZoneMap.tsx`).
+Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy thật cần đổi sang nhà cung cấp có cam kết dịch vụ (sửa ở `src/zones/baseMap.ts`).
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `src/app/` | Khung trang, menu, trang để trống |
+| `src/app/` | Khung trang, menu, ô nhập, bộ lọc và khung duyệt dùng chung |
 | `src/api/client.ts` | Nơi duy nhất gọi backend, đổi lỗi sang tiếng Việt |
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
 | `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
-| `src/users/`, `src/partners/` | Trang người dùng, trang đối tác |
+| `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, đối tác |
+| `src/gardens/model.ts`, `src/orders/model.ts` | Luật duyệt vườn; luật dời lịch, khiếu nại. Có test |
+| `src/orders/pricing.ts` | Công thức tiền, có test theo ví dụ ở spec 9.1 |
+| `src/settings/model.ts` | Bảng giá, tham số ban đầu và kiểm tra ô nhập, có test |
+| `src/gardens/store.ts`, `src/orders/store.ts`, `src/settings/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu của từng module. Có API thì sửa ở đây |
 | `src/drones/model.ts` | Kiểu dữ liệu và luật, có test |
 | `src/drones/sample.ts` | Dữ liệu mẫu |
 | `src/drones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu drone |
 | `src/drones/airframe.ts` | Dựng mô hình drone 3D |
 | `src/zones/model.ts` | Luật vùng cấm bay và phép tính hình học, có test |
 | `src/zones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu khu vực bay |
+| `src/zones/baseMap.ts` | Nền bản đồ dùng chung cho vườn và khu vực bay |
 | `src/zones/ZoneMap.tsx` | Bản đồ Leaflet, vẽ và kéo ranh |
 | `src/styles.css` | Màu, chữ, bố cục. Đổi màu ở khối `:root` (nền sáng) và `.detail` (khung tối) |
 
@@ -109,6 +148,16 @@ Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy 
 1. Tìm theo tên hoặc số điện thoại: chưa có tham số tìm kiếm.
 2. Mức `LOWER_PRIORITY` của đối tác: backend nhận nhưng lưu thành `ACTIVE`, nên web chưa đưa ra lựa chọn này.
 
+**Vườn.** Bảng vườn (ranh, diện tích đo và khai, địa hình khó, ảnh kèm vị trí chụp) và API xem, duyệt, từ chối kèm lý do.
+
+**Hợp đồng.** API cho quản lý:
+
+1. Danh sách và chi tiết hợp đồng: báo giá đã khóa, thanh toán, nhật ký bay, diễn biến.
+2. Đồng ý hoặc từ chối đề xuất dời lịch. Backend phải tự kiểm tra lại vùng cấm, ngày báo trước và giờ trống của đối tác.
+3. Trả lời khiếu nại kèm số tiền hoàn, rồi tạo khoản hoàn ở cổng thanh toán.
+
+**Giá và quy định.** API đọc và ghi bảng giá theo cây cùng các tham số ở mục 4 của spec. Mã cây phải thêm được, không cố định trong code.
+
 **Khu vực bay.** Backend chưa có gì cho vùng cấm bay, cần:
 
 1. Bảng `NoFlyZone` (PostGIS đã có sẵn) và API xem, thêm, sửa, xóa cho quản lý.
@@ -123,3 +172,4 @@ Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy 
 | 0.2 | 23/12/2026 | Phối lại màu: nền trắng, giảm xanh lá, xanh chanh chỉ để nhấn |
 | 0.3 | 24/12/2026 | Thêm module quản lý khu vực bay: bản đồ, thêm, sửa, kết thúc, xóa vùng cấm bay |
 | 0.4 | 24/12/2026 | Nối backend: đăng nhập OTP, quản lý người dùng và danh tính, quản lý đối tác, duyệt drone. Vẫn chạy được bằng dữ liệu mẫu |
+| 0.5 | 25/12/2026 | Thêm quản lý vườn, thông tin cá nhân, hợp đồng (dời lịch, khiếu nại), giá và quy định. Khu vực bay dùng chung vườn và hợp đồng với các module này |

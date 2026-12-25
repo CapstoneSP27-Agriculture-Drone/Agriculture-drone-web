@@ -25,6 +25,7 @@ function useAction() {
 interface DecisionProps {
   approveLabel: string;
   rejectLabel: string;
+  rejectHelp?: string;
   blockers?: string[];
   sticky?: boolean;
   onApprove: () => Promise<void>;
@@ -35,6 +36,7 @@ interface DecisionProps {
 export function Decision({
   approveLabel,
   rejectLabel,
+  rejectHelp = 'Người gửi đọc lý do này để sửa và gửi lại hồ sơ.',
   blockers = [],
   sticky = false,
   onApprove,
@@ -48,7 +50,7 @@ export function Decision({
     return (
       <ReasonForm
         label="Lý do từ chối"
-        help="Người gửi đọc lý do này để sửa và gửi lại hồ sơ."
+        help={rejectHelp}
         submitLabel={rejectLabel}
         sticky={sticky}
         onSubmit={onReject}

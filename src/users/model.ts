@@ -2,6 +2,7 @@ import { CircleCheck, CircleDashed, CircleX, Clock3, Lock, type LucideIcon } fro
 
 import type { AccountStatus, KycStatus, Role, UserResponse } from '../api/types';
 import type { Tone } from '../app/parts';
+import { plain } from '../drones/model';
 
 export const ROLE_LABEL: Record<Role, string> = {
   FARMER: 'Khách hàng',
@@ -41,4 +42,30 @@ export function kycBlockers(user: UserResponse): string[] {
     !user.kycSelfieKey && 'ảnh chân dung',
   ].filter(Boolean);
   return missing.length > 0 ? [`Hồ sơ còn thiếu ${missing.join(', ')}.`] : [];
+}
+
+/* Tra cứu thông tin cá nhân */
+
+/** Thông tin mà thiếu thì không liên hệ được hoặc không biết ở đâu. */
+export function missingInfo(user: UserResponse): string[] {
+  return [!user.fullName && 'họ tên', !user.phone && 'điện thoại', !user.province && 'tỉnh, thành'].filter((m) => m !== false);
+}
+
+export type ProfileFilter = 'ALL' | 'FARMER' | 'PARTNER' | 'MISSING';
+
+export function matchesProfile(user: UserResponse, filter: ProfileFilter): boolean {
+  if (filter === 'ALL') return true;
+  return filter === 'MISSING' ? missingInfo(user).length > 0 : user.role === filter;
+}
+
+/** Tìm không cần dấu; số điện thoại gõ liền hay cách đều được. */
+export function queryProfiles(users: UserResponse[], filter: ProfileFilter, search: string): UserResponse[] {
+  const words = plain(search).split(/\s+/).filter(Boolean);
+  return users
+    .filter((u) => matchesProfile(u, filter))
+    .filter((u) => {
+      const text = plain(`${u.fullName ?? ''} ${u.phone ?? ''} ${u.phone?.replaceAll(' ', '') ?? ''} ${realEmail(u) ?? ''} ${u.province ?? ''}`);
+      return words.every((word) => text.includes(word));
+    })
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'vi'));
 }

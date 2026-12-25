@@ -263,6 +263,12 @@ export function formatDate(date: string): string {
   return `${d}/${m}/${y}`;
 }
 
+/** Mốc giờ UTC của backend, hiện theo giờ Việt Nam. */
+export function formatDateTime(at: string): string {
+  const time = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false });
+  return `${time.format(new Date(at))}, ${formatDate(at)}`;
+}
+
 export function formatNumber(value: number, digits = 1): string {
   return value.toLocaleString('vi-VN', { maximumFractionDigits: digits });
 }

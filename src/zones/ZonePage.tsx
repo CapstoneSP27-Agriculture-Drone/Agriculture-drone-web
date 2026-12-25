@@ -3,6 +3,9 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { daysUntil, formatDate, formatNumber, todayInVietnam } from '../drones/model';
+import { useGardens } from '../gardens/store';
+import { isBeforeFlight } from '../orders/model';
+import { useOrders } from '../orders/store';
 import {
   areaKm2,
   draftFrom,
@@ -19,7 +22,7 @@ import {
   type ZoneFilter,
   type ZoneState,
 } from './model';
-import { deleteZone, GARDENS, ORDERS, saveZone, SERVICE_AREAS, useZones } from './store';
+import { deleteZone, saveZone, SERVICE_AREAS, useZones } from './store';
 import { ZoneDetail } from './ZoneDetail';
 import { ZoneForm } from './ZoneForm';
 
@@ -55,6 +58,9 @@ export function zonePeriod(zone: NoFlyZone): string {
 /** /khu-vuc-bay, /khu-vuc-bay/them, /khu-vuc-bay/:id, /khu-vuc-bay/:id/sua dùng chung một bản đồ. */
 export function ZonePage() {
   const zones = useZones();
+  const allGardens = useGardens();
+  const gardens = useMemo(() => allGardens.filter((g) => g.state !== 'REJECTED'), [allGardens]);
+  const orders = useOrders().filter(isBeforeFlight);
   const navigate = useNavigate();
   // Câu báo kết quả đi theo lần chuyển trang, sang trang khác là tự hết.
   const done = (useLocation().state as { done?: string } | null)?.done ?? '';
@@ -79,7 +85,7 @@ export function ZonePage() {
   const [layers, setLayers] = useState({ gardens: true, serviceAreas: false });
 
   const ring = draft ? draftRing(draft) : (selected?.ring ?? NONE);
-  const hitGardens = gardensInside(ring, GARDENS);
+  const hitGardens = gardensInside(ring, gardens);
   const shown = useMemo(() => (selected && !rows.includes(selected) ? [...rows, selected] : rows), [rows, selected]);
 
   const listUrl = { pathname: '/khu-vuc-bay', search: params.toString() };
@@ -120,8 +126,8 @@ export function ZonePage() {
           isNew={adding}
           blockedOrders={ordersBlocked(
             { ring, validFrom: draft.validFrom, validTo: draft.permanent ? null : draft.validTo },
-            ORDERS,
-            GARDENS,
+            orders,
+            gardens,
             today,
           )}
           onChange={(next) => setEdited({ key: formKey, draft: next })}
@@ -134,7 +140,7 @@ export function ZonePage() {
           zone={selected}
           today={today}
           gardens={hitGardens}
-          orders={ordersBlocked(selected, ORDERS, GARDENS, today)}
+          orders={ordersBlocked(selected, orders, gardens, today)}
           backTo={listUrl}
           editTo={{ ...zoneUrl(selected.id), pathname: `/khu-vuc-bay/${selected.id}/sua` }}
           done={done}
@@ -190,7 +196,7 @@ export function ZonePage() {
           {rows.length > 0 ? (
             <ul className="zone-list">
               {rows.map((z) => (
-                <ZoneRow key={z.id} zone={z} today={today} to={zoneUrl(z.id)} />
+                <ZoneRow key={z.id} zone={z} today={today} blocked={ordersBlocked(z, orders, gardens, today).length} to={zoneUrl(z.id)} />
               ))}
             </ul>
           ) : (
@@ -208,7 +214,7 @@ export function ZonePage() {
         <Suspense fallback={<p className="map-loading">Đang tải bản đồ</p>}>
           <ZoneMap
             zones={shown}
-            gardens={layers.gardens ? GARDENS : NONE}
+            gardens={layers.gardens ? gardens : NONE}
             serviceAreas={layers.serviceAreas ? SERVICE_AREAS : NONE}
             hitGardenIds={hitGardens.map((g) => g.id)}
             selected={selected}
@@ -245,9 +251,15 @@ export function ZonePage() {
   );
 }
 
-function ZoneRow({ zone, today, to }: { zone: NoFlyZone; today: string; to: { pathname: string; search: string } }) {
+interface ZoneRowProps {
+  zone: NoFlyZone;
+  today: string;
+  blocked: number;
+  to: { pathname: string; search: string };
+}
+
+function ZoneRow({ zone, today, blocked, to }: ZoneRowProps) {
   const state = zoneState(zone, today);
-  const blocked = ordersBlocked(zone, ORDERS, GARDENS, today).length;
   const daysToStart = daysUntil(zone.validFrom, today);
   return (
     <li>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   areaKm2, asCircle, circleRing, draftErrors, draftFrom, isSelfCrossing, newDraft, ordersBlocked, queryZones, ringsIntersect,
-  zoneFrom, zoneState, type Garden, type LatLng, type NoFlyZone, type UpcomingOrder,
+  zoneFrom, zoneState, type MapGarden, type LatLng, type NoFlyZone,
 } from './model';
 
 const TODAY = '2026-12-24';
@@ -59,12 +59,12 @@ describe('hình học', () => {
 });
 
 describe('hợp đồng bị vướng', () => {
-  const gardens: Garden[] = [
+  const gardens: MapGarden[] = [
     { id: 'in', name: '', owner: '', cropType: 'RICE', areaHa: 1, ring: square(10.05, 105.05, 0.001) },
     { id: 'out', name: '', owner: '', cropType: 'RICE', areaHa: 1, ring: square(11, 105, 0.001) },
   ];
-  const order = (id: string, gardenId: string, flightDate: string): UpcomingOrder => ({
-    id, code: id, gardenId, flightDate, state: 'SCHEDULED', partner: null,
+  const order = (id: string, gardenId: string, flightDate: string) => ({
+    id, gardenId, flightDate,
   });
 
   it('phải trúng cả vùng lẫn ngày bay', () => {

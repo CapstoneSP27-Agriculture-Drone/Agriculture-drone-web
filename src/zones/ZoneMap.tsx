@@ -1,14 +1,13 @@
 /** Bản đồ khu vực bay. Màu của các hình nằm trong styles.css, mục "Bản đồ". */
-import 'leaflet/dist/leaflet.css';
-
 import L from 'leaflet';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { draftCenter, draftRing, zoneState, type Garden, type LatLng, type NoFlyZone, type ServiceArea, type ZoneDraft } from './model';
+import { createBaseMap, label } from './baseMap';
+import { draftCenter, draftRing, zoneState, type MapGarden, type LatLng, type NoFlyZone, type ServiceArea, type ZoneDraft } from './model';
 
 interface Props {
   zones: NoFlyZone[];
-  gardens: Garden[];
+  gardens: MapGarden[];
   serviceAreas: ServiceArea[];
   /** Vườn vướng vùng đang xem hoặc đang vẽ. */
   hitGardenIds: string[];
@@ -21,14 +20,6 @@ interface Props {
 
 /** Đồng bằng sông Cửu Long. */
 const HOME: L.LatLngBoundsLiteral = [[8.9, 104.7], [10.75, 106.5]];
-const LIMIT: L.LatLngBoundsLiteral = [[6.5, 101], [24.5, 112]];
-
-/** Tên do người dùng nhập, phải đưa vào dạng chữ thuần; Leaflet hiểu chuỗi là HTML. */
-function label(text: string): HTMLElement {
-  const el = document.createElement('span');
-  el.textContent = text;
-  return el;
-}
 
 const dot = (className: string, size: number) => L.divIcon({ className, iconSize: [size, size] });
 const toPair = (p: L.LatLng): LatLng => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5))];
@@ -47,26 +38,12 @@ export default function ZoneMap({ zones, gardens, serviceAreas, hitGardenIds, se
   });
 
   useEffect(() => {
-    const map = L.map(host.current!, { zoomControl: false, minZoom: 7, maxZoom: 18, maxBounds: LIMIT, doubleClickZoom: false });
+    const { map, destroy } = createBaseMap(host.current!);
     mapRef.current = map;
-    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(map);
-    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
-    map.attributionControl.setPrefix(false);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      className: 'map-tiles',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
-    }).addTo(map);
     // Khu vực đối tác luôn nằm dưới vùng cấm và vườn, dù bật sau.
     map.createPane('service').style.zIndex = '350';
     map.on('click', (e) => clickMap(e.latlng));
-
-    const watcher = new ResizeObserver(() => map.invalidateSize());
-    watcher.observe(host.current!);
-    return () => {
-      watcher.disconnect();
-      map.remove();
-    };
+    return destroy;
   }, []);
 
   useEffect(() => {

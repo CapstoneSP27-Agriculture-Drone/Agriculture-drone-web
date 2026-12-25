@@ -19,7 +19,9 @@ const NAV = [
     label: 'Quản lý đối tác',
     children: [{ to: '/doi-tac/drone', label: 'Quản lý drone' }],
   },
+  { to: '/hop-dong', label: 'Quản lý hợp đồng', children: [] },
   { to: '/khu-vuc-bay', label: 'Quản lý khu vực bay', children: [] },
+  { to: '/gia-va-quy-dinh', label: 'Giá và quy định', children: [] },
 ];
 
 export function Shell() {

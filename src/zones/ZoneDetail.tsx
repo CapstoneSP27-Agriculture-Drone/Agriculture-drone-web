@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { CROP_LABEL, formatDate, formatNumber } from '../drones/model';
-import { areaKm2, asCircle, ORDER_STATE_LABEL, zoneState, type Garden, type NoFlyZone, type UpcomingOrder } from './model';
+import { ORDER_STATE_LABEL, type Order } from '../orders/model';
+import { areaKm2, asCircle, zoneState, type MapGarden, type NoFlyZone } from './model';
 import { BackLink, zonePeriod, ZoneStateTag } from './ZonePage';
-import { GARDENS } from './store';
 
 interface Props {
   zone: NoFlyZone;
   today: string;
-  gardens: Garden[];
-  orders: UpcomingOrder[];
+  gardens: MapGarden[];
+  orders: Order[];
   backTo: { pathname: string; search: string };
   editTo: { pathname: string; search: string };
   done: string;
@@ -123,7 +123,7 @@ export function ZoneDetail({ zone, today, gardens, orders, backTo, editTo, done,
   );
 }
 
-export function BlockedOrders({ orders, empty }: { orders: UpcomingOrder[]; empty: string }) {
+export function BlockedOrders({ orders, empty }: { orders: Order[]; empty: string }) {
   if (orders.length === 0) return <p className="quiet">{empty}</p>;
   return (
     <>
@@ -131,13 +131,15 @@ export function BlockedOrders({ orders, empty }: { orders: UpcomingOrder[]; empt
       <ul>
         {orders.map((o) => (
           <li key={o.id}>
-            <b>
-              {o.code}, bay {formatDate(o.flightDate)}
-            </b>
-            <small>{GARDENS.find((g) => g.id === o.gardenId)?.name}</small>
+            <Link to={`/hop-dong/${o.id}`} className="text-link">
+              <b>
+                {o.code}, bay {formatDate(o.flightDate)}
+              </b>
+            </Link>
+            <small>{o.gardenName}</small>
             <small>
               {ORDER_STATE_LABEL[o.state]}
-              {o.partner && `, ${o.partner}`}
+              {o.assignment && `, ${o.assignment.partnerName}`}
             </small>
           </li>
         ))}
