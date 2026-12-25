@@ -8,6 +8,7 @@ test.each([
   ['/phi-cong/drone', 'Quản lý phi công', '/phi-cong/drone'],
   ['/phi-cong/drone/d-1', 'Quản lý phi công', '/phi-cong/drone'],
   ['/nguoi-dung/vuon/v-1', 'Quản lý người dùng', '/nguoi-dung/vuon'],
+  ['/nguoi-dung/kyc/doi-tac/p-1', 'Quản lý người dùng', '/nguoi-dung/kyc'],
   ['/khu-vuc-bay/z-1/sua', 'Quản lý khu vực bay', '/khu-vuc-bay'],
 ])('%s nằm ở %s, mục %s', (pathname, block, to) => {
   expect(findPlace(pathname)).toEqual({ block, to });

@@ -13,6 +13,7 @@ export const NAV: NavBlock[] = [
       { to: '/nguoi-dung', label: 'Danh sách người dùng' },
       { to: '/nguoi-dung/vuon', label: 'Quản lý vườn' },
       { to: '/nguoi-dung/thong-tin-ca-nhan', label: 'Quản lý thông tin cá nhân' },
+      { to: '/nguoi-dung/kyc', label: 'Duyệt hồ sơ KYC' },
     ],
   },
   {

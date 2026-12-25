@@ -38,6 +38,7 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 | Quản lý người dùng | `/nguoi-dung` | Nối backend |
 | Quản lý vườn | `/nguoi-dung/vuon` | Xong giao diện, backend chưa có API |
 | Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Nối backend, phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
+| Duyệt hồ sơ KYC | `/nguoi-dung/kyc` | Nối backend, không có dữ liệu mẫu |
 | Quản lý phi công | `/phi-cong` | Nối backend |
 | Quản lý drone | `/phi-cong/drone` | Nối backend, còn thiếu đánh giá và cặp drone–cây |
 | Quản lý hợp đồng | `/hop-dong` | Xong giao diện, backend chưa có API |
@@ -63,6 +64,13 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 4, 6.1 và 7.1.
 
 - Tra cứu liên hệ của mọi người dùng theo tên, điện thoại, email, tỉnh; lọc người còn thiếu thông tin. Chỉ xem, không sửa.
 - Web tải hết danh sách rồi mới tìm, vì backend chưa có tham số tìm kiếm.
+
+## Duyệt hồ sơ KYC
+
+- Tab **Hồ sơ KYC**: lọc theo trạng thái, tìm theo số điện thoại, email hoặc CCCD, phân trang. Chi tiết có 3 ảnh phóng to được và mục đối chiếu.
+- Tab **Hồ sơ đối tác** (`/nguoi-dung/kyc/doi-tac`): duyệt hồ sơ kèm giấy phép bay, rồi duyệt riêng từng drone.
+- Mỗi lần duyệt gửi kèm `version`. Hồ sơ đổi sau khi mở thì web tải lại và yêu cầu đối chiếu lại, không tự gửi lại.
+- API theo `kyc-web-api.md`, và `partner-web-api.md` trong `backend/docs` của repo app.
 
 ## Quản lý phi công
 
@@ -129,6 +137,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
 | `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
+| `src/kyc/` | Duyệt hồ sơ KYC và hồ sơ đối tác, có test |
 | `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, phi công |
 | `src/gardens/model.ts`, `src/orders/model.ts` | Luật duyệt vườn; luật dời lịch, khiếu nại. Có test |
 | `src/orders/pricing.ts` | Công thức tiền, có test theo ví dụ ở spec 9.1 |
