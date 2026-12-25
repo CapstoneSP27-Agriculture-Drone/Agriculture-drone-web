@@ -1,6 +1,6 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.5** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.7** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và đối tác dùng app mobile.
 
@@ -108,13 +108,21 @@ Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 4 và 9.
 
 Luật lấy từ `FLOWS_SPEC.md` 0.7, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec chưa nói phải làm gì khi vùng cấm mới trùng hợp đồng đã lên lịch; web chỉ liệt kê ra cho quản lý xử lý.
 
-Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy thật cần đổi sang nhà cung cấp có cam kết dịch vụ (sửa ở `src/zones/baseMap.ts`).
+**Nền bản đồ.** Mặc định là ảnh vệ tinh Esri World Imagery kèm tên địa danh, có nút chuyển sang bản đồ đường phố OpenStreetMap. Trang vườn dùng chung nền này.
+
+- Kiểm tra ngày 25/12/2026 tại 8 điểm ở đồng bằng sông Cửu Long: mỗi điểm ảnh 0,34 đến 0,46 m, sai số vị trí Esri công bố 5 đến 8,5 m. Ranh vẽ tay theo ảnh cũng lệch cỡ đó.
+- Chưa có key thì web dùng địa chỉ công khai của Esri, đủ cho bản thử nghiệm. Trước khi chạy thật cần key riêng ở `VITE_ESRI_API_KEY` (xem `.env.example`). Key sai thì web tự quay về địa chỉ công khai và báo trong console.
+- Tên và ranh hành chính trên ảnh là dữ liệu của Esri, còn theo tỉnh, huyện trước khi sáp nhập.
+- OpenStreetMap chỉ hợp với bản thử nghiệm, chạy thật cần nhà cung cấp có cam kết dịch vụ.
+
+Đổi nhà cung cấp ở `src/zones/baseMap.ts`.
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `src/app/` | Khung trang, menu, ô nhập, bộ lọc và khung duyệt dùng chung |
+| `src/app/nav.ts` | Các khối và mục con của menu. Thêm trang mới vào menu ở đây, có test |
 | `src/api/client.ts` | Nơi duy nhất gọi backend, đổi lỗi sang tiếng Việt |
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
@@ -173,3 +181,5 @@ Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy 
 | 0.3 | 24/12/2026 | Thêm module quản lý khu vực bay: bản đồ, thêm, sửa, kết thúc, xóa vùng cấm bay |
 | 0.4 | 24/12/2026 | Nối backend: đăng nhập OTP, quản lý người dùng và danh tính, quản lý đối tác, duyệt drone. Vẫn chạy được bằng dữ liệu mẫu |
 | 0.5 | 25/12/2026 | Thêm quản lý vườn, thông tin cá nhân, hợp đồng (dời lịch, khiếu nại), giá và quy định. Khu vực bay dùng chung vườn và hợp đồng với các module này |
+| 0.6 | 25/12/2026 | Đổi nền bản đồ sang ảnh vệ tinh Esri, có nút chuyển sang bản đồ đường phố. Màu ranh vùng cấm và vườn đổi theo nền cho dễ thấy |
+| 0.7 | 25/12/2026 | Menu: khối có mục con bấm để sổ ra. Trang danh sách người dùng và danh sách đối tác thành mục con đầu tiên |

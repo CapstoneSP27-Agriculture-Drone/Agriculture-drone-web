@@ -11,7 +11,7 @@ export default function GardenMap({ garden, zones, today }: { garden: Garden; zo
 
   useEffect(() => {
     // Bản đồ nằm trong khung cuộn: lăn chuột phải cuộn khung, không phóng to bản đồ.
-    const { map, destroy } = createBaseMap(host.current!, { scrollWheelZoom: false });
+    const { map, destroy } = createBaseMap(host.current!, { compact: true, scrollWheelZoom: false });
     for (const zone of zones) {
       L.polygon(zone.ring, { className: `map-zone map-zone-${zoneState(zone, today)}`, interactive: false, smoothFactor: 0 }).addTo(map);
     }
@@ -28,7 +28,8 @@ export default function GardenMap({ garden, zones, today }: { garden: Garden; zo
         .addTo(map);
     });
     const points = [...garden.ring, ...garden.photos.map((p) => p.at)];
-    map.fitBounds(L.latLngBounds(points), { padding: [34, 34], maxZoom: 17, animate: false });
+    // Chừa chỗ cho nút chọn nền ở trên, nút phóng to bên phải và dòng ghi nguồn ở dưới.
+    map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [22, 70], paddingBottomRight: [70, 48], maxZoom: 17, animate: false });
     return destroy;
   }, [garden, zones, today]);
 

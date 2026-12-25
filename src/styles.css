@@ -201,7 +201,7 @@ main:focus {
 
 .side nav > ul {
   display: grid;
-  gap: 22px;
+  gap: 6px;
 }
 
 .nav-group,
@@ -216,8 +216,52 @@ main:focus {
   font-weight: 700;
 }
 
+button.nav-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.nav-group svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nav-group[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* Hàng lưới 0fr → 1fr để sổ ra theo đúng chiều cao thật của danh sách con. */
+.nav-drop {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 140ms cubic-bezier(0.23, 1, 0.32, 1), opacity 100ms;
+}
+
+.nav-drop[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-duration: 200ms, 160ms;
+}
+
 .nav-children {
+  min-height: 0;
   margin-left: 12px;
+  overflow: hidden;
+}
+
+/* Khung cuộn ẩn phần tràn nên viền chọn bằng bàn phím phải nằm bên trong. */
+.nav-item:focus-visible {
+  outline-offset: -2px;
 }
 
 .nav-group:hover,
@@ -225,7 +269,9 @@ main:focus {
   background: var(--control-hover);
 }
 
-.side nav a.active {
+/* Khối đang đóng mà chứa trang hiện tại thì tự nhận màu, để luôn biết mình đang ở đâu. */
+.side nav a[aria-current='page'],
+.nav-group[data-here='true'][aria-expanded='false'] {
   background: var(--lime);
 }
 
@@ -1351,6 +1397,25 @@ tr[data-selected='true'] .glyph rect {
   height: 100%;
   background: #e6e9e5;
   font: 500 0.8125rem/1.4 var(--body);
+  /* Màu hình vẽ trên nền đường phố. */
+  --map-line: #1c2121;
+  --map-bad: #b0331d;
+  --map-warn: #8a5200;
+  --map-quiet: #59635f;
+}
+
+/* Ảnh vệ tinh tối và nhiều xanh: hình vẽ phải sáng hơn và có viền tối quanh nét. */
+.zone-map .map-canvas[data-base='satellite'] {
+  background: #2f3a30;
+  --map-line: var(--lime);
+  --map-bad: #ff5b3d;
+  --map-warn: #ffc24a;
+  --map-quiet: #dfe5e1;
+}
+
+.map-canvas[data-base='satellite'] .leaflet-overlay-pane path,
+.map-canvas[data-base='satellite'] .leaflet-service-pane path {
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.75));
 }
 
 .map-canvas:focus-visible {
@@ -1369,8 +1434,8 @@ tr[data-selected='true'] .glyph rect {
   color: var(--quiet);
 }
 
-/* Bớt màu của nền bản đồ để vùng cấm và vườn nổi lên. */
-.map-tiles {
+/* Bớt màu của bản đồ đường phố để vùng cấm và vườn nổi lên. */
+.map-tiles-street {
   filter: saturate(0.28) contrast(0.94) brightness(1.04);
 }
 
@@ -1382,16 +1447,16 @@ tr[data-selected='true'] .glyph rect {
 }
 
 .map-zone-ACTIVE {
-  --zone: var(--bad);
+  --zone: var(--map-bad);
 }
 
 .map-zone-UPCOMING {
-  --zone: var(--warn);
+  --zone: var(--map-warn);
   stroke-dasharray: 8 6;
 }
 
 .map-zone-ENDED {
-  --zone: var(--quiet);
+  --zone: var(--map-quiet);
   stroke-dasharray: 2 6;
   fill-opacity: 0.08;
 }
@@ -1409,11 +1474,11 @@ tr[data-selected='true'] .glyph rect {
 }
 
 .map-garden-hit {
-  fill: var(--bad);
+  fill: var(--map-bad);
 }
 
 .map-service {
-  stroke: var(--ink);
+  stroke: var(--map-line);
   stroke-width: 1.2;
   fill: var(--lime);
   fill-opacity: 0.12;
@@ -1426,9 +1491,9 @@ tr[data-selected='true'] .glyph rect {
 }
 
 .map-draft {
-  stroke: var(--ink);
+  stroke: var(--map-line);
   stroke-width: 2.5;
-  fill: var(--bad);
+  fill: var(--map-bad);
   fill-opacity: 0.22;
 }
 
@@ -1492,6 +1557,35 @@ tr[data-selected='true'] .glyph rect {
   font: 600 1.25rem/44px var(--body);
 }
 
+.zone-map .map-canvas .map-base {
+  display: flex;
+  margin: 0 14px 10px 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(28 33 33 / 0.16);
+}
+
+.map-base button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #1c2121;
+  font: 600 0.8125rem/1 var(--body);
+  cursor: pointer;
+}
+
+.map-base button[aria-pressed='true'] {
+  background: #1c2121;
+  color: #fff;
+}
+
+.map-base button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -4px;
+}
+
 .zone-map .map-canvas .leaflet-control-attribution {
   margin-right: 18px;
   border-radius: 6px 6px 0 0;
@@ -1504,6 +1598,8 @@ tr[data-selected='true'] .glyph rect {
 
 .zone-map .map-canvas .leaflet-control-scale {
   margin-left: 22px;
+  /* Chừa chỗ cho dòng ghi nguồn bản đồ. */
+  margin-bottom: 30px;
 }
 
 .map-layers {
@@ -1569,10 +1665,25 @@ tr[data-selected='true'] .glyph rect {
 }
 
 .map-plot {
-  stroke: var(--ink);
+  stroke: var(--map-line);
   stroke-width: 2.5;
   fill: var(--lime);
   fill-opacity: 0.45;
+}
+
+/* Khung vườn hẹp, dòng ghi nguồn chỉ được chiếm hai hàng. */
+.garden-map .map-canvas .leaflet-control-attribution {
+  margin-right: 0;
+  font-size: 0.6875rem;
+}
+
+.garden-map .map-canvas .map-base {
+  margin: 12px 12px 0 0;
+}
+
+/* Để còn thấy cây trong vườn. */
+[data-base='satellite'] .map-plot {
+  fill-opacity: 0.14;
 }
 
 .zone-map .map-canvas .map-photo {
@@ -2013,6 +2124,11 @@ tr[data-selected='true'] .glyph rect {
     margin: 16px 0;
   }
 
+  .nav-group,
+  .nav-item {
+    padding-block: 11px;
+  }
+
   .side:not([data-open='true']) :is(nav, .side-note) {
     display: none;
   }
@@ -2046,9 +2162,14 @@ tr[data-selected='true'] .glyph rect {
     overflow: visible;
   }
 
+  .zone-map .map-canvas .leaflet-control-attribution {
+    margin-right: 0;
+    font-size: 0.6875rem;
+  }
+
   .map-warning {
     top: auto;
-    bottom: 38px;
+    bottom: 62px;
   }
 
   .zone-actions {

@@ -1,35 +1,33 @@
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 
 import { useManager } from '../auth/manager';
 import { endSession } from '../auth/session';
-
-const NAV = [
-  {
-    to: '/nguoi-dung',
-    label: 'Quản lý người dùng',
-    children: [
-      { to: '/nguoi-dung/vuon', label: 'Quản lý vườn' },
-      { to: '/nguoi-dung/thong-tin-ca-nhan', label: 'Quản lý thông tin cá nhân' },
-    ],
-  },
-  {
-    to: '/doi-tac',
-    label: 'Quản lý đối tác',
-    children: [{ to: '/doi-tac/drone', label: 'Quản lý drone' }],
-  },
-  { to: '/hop-dong', label: 'Quản lý hợp đồng', children: [] },
-  { to: '/khu-vuc-bay', label: 'Quản lý khu vực bay', children: [] },
-  { to: '/gia-va-quy-dinh', label: 'Giá và quy định', children: [] },
-];
+import { findPlace, NAV, type NavItem } from './nav';
 
 export function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const manager = useManager();
   const closeMenu = () => setMenuOpen(false);
-  const isUnder = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
+
+  // Sang khối khác thì khối đó tự sổ ra; khối đang mở giữ nguyên để menu không nhảy dưới con trỏ.
+  const place = findPlace(pathname);
+  const [openBlocks, setOpenBlocks] = useState(place ? [place.block] : []);
+  const [lastBlock, setLastBlock] = useState(place?.block);
+  if (place?.block !== lastBlock) {
+    setLastBlock(place?.block);
+    if (place && !openBlocks.includes(place.block)) setOpenBlocks([...openBlocks, place.block]);
+  }
+  const toggleBlock = (label: string) =>
+    setOpenBlocks((open) => (open.includes(label) ? open.filter((l) => l !== label) : [...open, label]));
+
+  const link = ({ to, label }: NavItem, className: string) => (
+    <Link to={to} className={className} aria-current={place?.to === to ? 'page' : undefined} onClick={closeMenu}>
+      {label}
+    </Link>
+  );
 
   return (
     <div className="shell">
@@ -38,10 +36,10 @@ export function Shell() {
       </a>
       <header className="side" data-open={menuOpen}>
         <div className="side-top">
-          <NavLink to="/" className="brand" onClick={closeMenu}>
+          <Link to="/" className="brand" onClick={closeMenu}>
             <img src="/favicon.svg" alt="" width="34" height="34" />
             AgriDrone
-          </NavLink>
+          </Link>
           <button
             type="button"
             className="menu-button"
@@ -55,30 +53,30 @@ export function Shell() {
         </div>
         <nav id="menu-chinh" aria-label="Menu chính">
           <ul>
-            {NAV.map((group) => {
-              // /doi-tac/<id> là trang đối tác, còn /doi-tac/drone là mục con.
-              const active = isUnder(group.to) && !group.children.some((c) => isUnder(c.to));
+            {NAV.map((block, index) => {
+              if (!('items' in block)) return <li key={block.label}>{link(block, 'nav-group')}</li>;
+              const open = openBlocks.includes(block.label);
+              const listId = `menu-con-${index}`;
               return (
-                <li key={group.to}>
-                  <Link
-                    to={group.to}
-                    className={active ? 'nav-group active' : 'nav-group'}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={closeMenu}
+                <li key={block.label}>
+                  <button
+                    type="button"
+                    className="nav-group"
+                    aria-expanded={open}
+                    aria-controls={listId}
+                    data-here={place?.block === block.label}
+                    onClick={() => toggleBlock(block.label)}
                   >
-                    {group.label}
-                  </Link>
-                  {group.children.length > 0 && (
+                    {block.label}
+                    <ChevronDown aria-hidden />
+                  </button>
+                  <div id={listId} className="nav-drop" data-open={open} inert={!open}>
                     <ul className="nav-children">
-                      {group.children.map((item) => (
-                        <li key={item.to}>
-                          <NavLink to={item.to} className="nav-item" onClick={closeMenu}>
-                            {item.label}
-                          </NavLink>
-                        </li>
+                      {block.items.map((item) => (
+                        <li key={item.to}>{link(item, 'nav-item')}</li>
                       ))}
                     </ul>
-                  )}
+                  </div>
                 </li>
               );
             })}
