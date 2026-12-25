@@ -121,6 +121,14 @@ small {
   color: var(--bad);
 }
 
+[data-tone='ok'] {
+  color: var(--ok);
+}
+
+[data-tone='quiet'] {
+  color: var(--quiet);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -222,15 +230,77 @@ main:focus {
 }
 
 .side-note {
-  color: var(--quiet);
+  display: grid;
+  gap: 10px;
   margin-top: auto;
   padding: 0 12px;
+  color: var(--quiet);
   font-size: 0.8125rem;
+}
+
+.side-note b {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+.side-note .button {
+  justify-self: start;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .panel {
   border-radius: var(--panel-radius);
   background: var(--surface);
+}
+
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+}
+
+.gate-panel {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+  padding: 36px 32px;
+}
+
+.gate-panel .brand {
+  margin: 0 0 10px;
+}
+
+.gate-panel h1 {
+  font: 600 1.5rem/1.3 var(--display);
+}
+
+.gate-panel form {
+  display: grid;
+  gap: 14px;
+}
+
+.gate-panel .field input {
+  height: 48px;
+  font-size: 1rem;
+}
+
+/* Giữ sẵn chỗ cho câu báo lỗi để nút không nhảy. */
+.gate-panel .field p {
+  min-height: 1.5em;
+}
+
+.gate-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gate-more .button {
+  flex: 1 1 auto;
 }
 
 .empty-module {
@@ -596,6 +666,27 @@ tr[data-selected='true'] .glyph rect {
   padding: 40px 12px;
 }
 
+.list {
+  margin-top: 18px;
+}
+
+.list[aria-busy='true'] {
+  opacity: 0.55;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 12px 4px;
+  color: var(--quiet);
+}
+
+.pager .button {
+  color: var(--text);
+}
+
 /* Chi tiết drone */
 
 .detail {
@@ -773,6 +864,89 @@ tr[data-selected='true'] .glyph rect {
 .facts {
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+
+.detail-plain {
+  padding-top: 14px;
+}
+
+.detail-plain .facts {
+  padding-bottom: 20px;
+}
+
+.facts > .state {
+  margin-bottom: 14px;
+}
+
+.facts-link {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.documents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.document img,
+.document-empty {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.document img {
+  display: block;
+  object-fit: cover;
+}
+
+.document-empty {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.document figcaption {
+  margin-top: 6px;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+
+.document-block {
+  display: grid;
+  gap: 14px;
+}
+
+.document-block + .document-block {
+  margin-top: 20px;
+}
+
+.own-drones li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.own-drones a {
+  min-height: 44px;
+  padding: 6px 0;
+}
+
+.own-drones a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .reviews {
@@ -1379,8 +1553,8 @@ tr[data-selected='true'] .glyph rect {
 /* Danh sách hẹp: bớt cột, rồi chuyển hàng thành thẻ. */
 
 @container (max-width: 800px) {
-  thead th:nth-child(5),
-  .cell-orders {
+  .cell-orders,
+  .cell-minor {
     display: none;
   }
 }

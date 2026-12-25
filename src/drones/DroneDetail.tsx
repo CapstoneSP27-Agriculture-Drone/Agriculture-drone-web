@@ -1,25 +1,24 @@
 import { ArrowLeft } from 'lucide-react';
-import { lazy, Suspense, useId, useState, type SubmitEvent } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router';
 
+import { Decision } from '../app/Decision';
+import { PrivateImage } from '../app/parts';
 import { Expiry, Stars, StateTag } from './DronePage';
 import {
   approvalBlockers,
-  approveDrone,
   averageStars,
   CROP_LABEL,
   formatDate,
   formatNumber,
   LICENSE_LABEL,
-  rejectDrone,
   reviewCount,
-  reviewCrop,
   STATE_LABEL,
   type CropCapability,
   type CropType,
   type Drone,
 } from './model';
-import { updateDrone } from './store';
+import { useDroneActions } from './store';
 
 const DroneStage = lazy(() => import('./DroneStage'));
 
@@ -34,12 +33,14 @@ const REFERENCE_YIELD: Record<CropType, string | null> = {
 
 export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: string; backTo: string }) {
   const [cropType, setCropType] = useState(
-    () => (drone.crops.find((c) => c.state === 'SUBMITTED') ?? drone.crops[0]!).cropType,
+    () => (drone.crops.find((c) => c.state === 'SUBMITTED') ?? drone.crops[0])?.cropType,
   );
+  const actions = useDroneActions();
   const [done, setDone] = useState('');
-  const crop = drone.crops.find((c) => c.cropType === cropType)!;
+  const crop = drone.crops.find((c) => c.cropType === cropType);
+  const { swathWidthM, productivityHaPerHour } = crop ?? drone;
   const name = `${drone.brand} ${drone.modelName}`;
-  const cropName = CROP_LABEL[cropType].toLowerCase();
+  const cropName = crop && CROP_LABEL[crop.cropType].toLowerCase();
 
   return (
     <section className="panel detail" aria-labelledby="detail-title">
@@ -52,7 +53,7 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
         <Suspense fallback={<div className="stage-canvas" />}>
           <DroneStage layout={drone.layout} tankLitres={drone.tankCapacityL} name={name} />
         </Suspense>
-        <SwathArc metres={crop.swathWidthM} cropName={cropName} />
+        <SwathArc metres={swathWidthM} cropName={cropName} />
       </div>
 
       <div className="detail-head">
@@ -68,30 +69,32 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
         </p>
       )}
 
-      <fieldset className="crops">
-        <legend>Cây phun được</legend>
-        {drone.crops.map((c) => (
-          <label key={c.cropType} className="pill">
-            <input
-              type="radio"
-              name="crop"
-              checked={c.cropType === cropType}
-              onChange={() => setCropType(c.cropType)}
-            />
-            {CROP_LABEL[c.cropType]}
-            {c.state !== 'APPROVED' && <span>{STATE_LABEL[c.state].toLowerCase()}</span>}
-          </label>
-        ))}
-      </fieldset>
+      {drone.crops.length > 0 && (
+        <fieldset className="crops">
+          <legend>Cây phun được</legend>
+          {drone.crops.map((c) => (
+            <label key={c.cropType} className="pill">
+              <input
+                type="radio"
+                name="crop"
+                checked={c.cropType === cropType}
+                onChange={() => setCropType(c.cropType)}
+              />
+              {CROP_LABEL[c.cropType]}
+              {c.state !== 'APPROVED' && <span>{STATE_LABEL[c.state].toLowerCase()}</span>}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <dl className="specs">
         <div>
           <dt>Bề rộng phun</dt>
-          <dd>{formatNumber(crop.swathWidthM)} m</dd>
+          <dd>{formatNumber(swathWidthM)} m</dd>
         </div>
         <div>
           <dt>Năng suất</dt>
-          <dd>{formatNumber(crop.productivityHaPerHour)} ha/giờ</dd>
+          <dd>{formatNumber(productivityHaPerHour)} ha/giờ</dd>
         </div>
         <div>
           <dt>Bình thuốc</dt>
@@ -103,39 +106,41 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
         </div>
       </dl>
 
-      <CropNote crop={crop} />
-      {drone.stateLabel === 'APPROVED' && crop.state === 'SUBMITTED' && (
+      {crop && <CropNote crop={crop} />}
+      {drone.stateLabel === 'APPROVED' && crop?.state === 'SUBMITTED' && (
         <Decision
           key={cropType}
           approveLabel={`Duyệt phun ${cropName}`}
           rejectLabel={`Từ chối phun ${cropName}`}
-          onApprove={() => {
-            updateDrone(drone.id, (d) => reviewCrop(d, cropType, null));
+          onApprove={async () => {
+            await actions.reviewCrop(drone.id, crop.cropType, null);
             setDone(`Đã duyệt ${name} phun ${cropName}.`);
           }}
-          onReject={(reason) => {
-            updateDrone(drone.id, (d) => reviewCrop(d, cropType, reason));
+          onReject={async (reason) => {
+            await actions.reviewCrop(drone.id, crop.cropType, reason);
             setDone(`Đã từ chối ${name} phun ${cropName}.`);
           }}
         />
       )}
 
-      <Reviews drone={drone} />
+      {drone.completedOrders !== null && <Reviews drone={drone} orders={drone.completedOrders} />}
 
       <section className="facts">
         <h3>Giấy tờ và đối tác</h3>
         <dl>
           <dt>Đối tác</dt>
           <dd>
-            {drone.partner.displayName}
+            <Link to={`/doi-tac/${drone.partner.id}`} className="text-link">
+              {drone.partner.displayName}
+            </Link>
             <small>{drone.partner.province}</small>
           </dd>
           <dt>Điện thoại</dt>
           <dd>{drone.partner.contactPhone}</dd>
           <dt>Giấy phép điều khiển</dt>
           <dd>
-            {LICENSE_LABEL[drone.partner.licenseClass]}
-            <small>Hạn {formatDate(drone.partner.licenseExpiryDate)}</small>
+            {drone.partner.licenseClass ? LICENSE_LABEL[drone.partner.licenseClass] : 'Chưa nộp'}
+            {drone.partner.licenseExpiryDate && <small>Hạn {formatDate(drone.partner.licenseExpiryDate)}</small>}
           </dd>
           <dt>Số đăng ký drone</dt>
           <dd>{drone.registrationNo}</dd>
@@ -146,6 +151,17 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
           <dt>Gửi hồ sơ</dt>
           <dd>{formatDate(drone.createdAt)}</dd>
         </dl>
+        <div className="documents">
+          {drone.imageUrl && (
+            <figure className="document">
+              <a href={drone.imageUrl} target="_blank" rel="noreferrer">
+                <img src={drone.imageUrl} alt={`Ảnh ${name} đối tác gửi, bấm để mở cỡ lớn`} loading="lazy" />
+              </a>
+              <figcaption>Ảnh drone</figcaption>
+            </figure>
+          )}
+          <PrivateImage storageKey={drone.registrationDocKey} label="Giấy đăng ký" />
+        </div>
       </section>
 
       {drone.stateLabel === 'SUBMITTED' && (
@@ -154,12 +170,12 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
           approveLabel="Duyệt drone"
           rejectLabel="Từ chối"
           blockers={approvalBlockers(drone, today)}
-          onApprove={() => {
-            updateDrone(drone.id, approveDrone);
-            setDone(`Đã duyệt ${name} và các cây đang chờ.`);
+          onApprove={async () => {
+            await actions.review(drone.id, { decision: 'APPROVED' });
+            setDone(drone.crops.length > 0 ? `Đã duyệt ${name} và các cây đang chờ.` : `Đã duyệt ${name}.`);
           }}
-          onReject={(reason) => {
-            updateDrone(drone.id, (d) => rejectDrone(d, reason));
+          onReject={async (reason) => {
+            await actions.review(drone.id, { decision: 'REJECTED', reason });
             setDone(`Đã từ chối ${name}.`);
           }}
         />
@@ -172,7 +188,7 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
 }
 
 /** Vệt phun nhìn chếch: cung dài theo bề rộng phun, mỗi vạch là 1 mét. */
-function SwathArc({ metres, cropName }: { metres: number; cropName: string }) {
+function SwathArc({ metres, cropName }: { metres: number; cropName: string | undefined }) {
   const PX_PER_METRE = 34;
   const DEPTH = 34;
   const half = (metres * PX_PER_METRE) / 2;
@@ -192,7 +208,7 @@ function SwathArc({ metres, cropName }: { metres: number; cropName: string }) {
         </g>
       </svg>
       <figcaption>
-        Vệt phun {formatNumber(metres)} m khi phun {cropName}
+        Vệt phun {formatNumber(metres)} m{cropName && ` khi phun ${cropName}`}
       </figcaption>
     </figure>
   );
@@ -218,7 +234,7 @@ function CropNote({ crop }: { crop: CropCapability }) {
   );
 }
 
-function Reviews({ drone }: { drone: Drone }) {
+function Reviews({ drone, orders }: { drone: Drone; orders: number }) {
   const average = averageStars(drone);
   const total = reviewCount(drone);
   return (
@@ -226,9 +242,7 @@ function Reviews({ drone }: { drone: Drone }) {
       <h3>Đánh giá của khách</h3>
       {average === null ? (
         <p className="quiet">
-          {drone.completedOrders > 0
-            ? `Đã phun ${drone.completedOrders} đơn, chưa khách nào đánh giá.`
-            : 'Chưa phun đơn nào nên chưa có đánh giá.'}
+          {orders > 0 ? `Đã phun ${orders} đơn, chưa khách nào đánh giá.` : 'Chưa phun đơn nào nên chưa có đánh giá.'}
         </p>
       ) : (
         <>
@@ -236,7 +250,7 @@ function Reviews({ drone }: { drone: Drone }) {
             <p>
               <Stars value={average} />
               <small>
-                {total} đánh giá từ {drone.completedOrders} đơn
+                {total} đánh giá từ {orders} đơn
               </small>
             </p>
             <ul aria-label="Số lượt theo từng mức sao">
@@ -256,7 +270,8 @@ function Reviews({ drone }: { drone: Drone }) {
               <li key={r.id}>
                 <p>{r.comment}</p>
                 <small>
-                  {r.customer}, {r.stars} sao, phun {CROP_LABEL[r.cropType].toLowerCase()} ngày {formatDate(r.createdAt)}
+                  {r.customer}, {r.stars} sao, phun {CROP_LABEL[r.cropType].toLowerCase()} ngày{' '}
+                  {formatDate(r.createdAt)}
                 </small>
               </li>
             ))}
@@ -264,87 +279,5 @@ function Reviews({ drone }: { drone: Drone }) {
         </>
       )}
     </section>
-  );
-}
-
-interface DecisionProps {
-  approveLabel: string;
-  rejectLabel: string;
-  blockers?: string[];
-  sticky?: boolean;
-  onApprove: () => void;
-  onReject: (reason: string) => void;
-}
-
-function Decision({ approveLabel, rejectLabel, blockers = [], sticky = false, onApprove, onReject }: DecisionProps) {
-  const [rejecting, setRejecting] = useState(false);
-  const [missing, setMissing] = useState(false);
-  const id = useId();
-
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const field = event.currentTarget.elements.namedItem('reason') as HTMLTextAreaElement;
-    const reason = field.value.trim();
-    if (!reason) {
-      setMissing(true);
-      field.focus();
-      return;
-    }
-    onReject(reason);
-  }
-
-  if (rejecting) {
-    return (
-      <form className="decision" data-sticky={sticky} onSubmit={submit} noValidate>
-        <label htmlFor={id}>Lý do từ chối</label>
-        <textarea
-          id={id}
-          name="reason"
-          rows={3}
-          maxLength={1000}
-          autoFocus
-          aria-invalid={missing}
-          aria-describedby={`${id}-help`}
-          onChange={() => setMissing(false)}
-        />
-        <p id={`${id}-help`} data-tone={missing ? 'bad' : undefined}>
-          {missing ? 'Cần nhập lý do để đối tác biết phải sửa gì.' : 'Đối tác đọc lý do này để sửa và gửi lại hồ sơ.'}
-        </p>
-        <div className="decision-buttons">
-          <button type="submit" className="button button-danger">
-            {rejectLabel}
-          </button>
-          <button type="button" className="button button-quiet" onClick={() => setRejecting(false)}>
-            Quay lại
-          </button>
-        </div>
-      </form>
-    );
-  }
-
-  return (
-    <div className="decision" data-sticky={sticky}>
-      {blockers.length > 0 && (
-        <ul id={`${id}-block`} data-tone="bad">
-          {blockers.map((b) => (
-            <li key={b}>{b}</li>
-          ))}
-        </ul>
-      )}
-      <div className="decision-buttons">
-        <button
-          type="button"
-          className="button button-main"
-          disabled={blockers.length > 0}
-          aria-describedby={blockers.length > 0 ? `${id}-block` : undefined}
-          onClick={onApprove}
-        >
-          {approveLabel}
-        </button>
-        <button type="button" className="button button-quiet" onClick={() => setRejecting(true)}>
-          {rejectLabel}
-        </button>
-      </div>
-    </div>
   );
 }

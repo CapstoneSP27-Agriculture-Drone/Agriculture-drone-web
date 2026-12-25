@@ -1,6 +1,6 @@
 /**
  * Nơi duy nhất giao diện lấy và sửa dữ liệu khu vực bay. Hiện giữ dữ liệu mẫu trong bộ nhớ: tải lại trang là về ban đầu.
- * Khi nối backend chỉ thay file này (xem README, mục "Nối API").
+ * Khi nối backend chỉ thay file này (xem README, mục "Backend còn thiếu gì cho web").
  */
 import { useSyncExternalStore } from 'react';
 

@@ -3,13 +3,18 @@ import '@fontsource-variable/montserrat/wght.css';
 import '@fontsource-variable/montserrat/wght-italic.css';
 import './styles.css';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 
+import { ApiError } from './api/client';
 import { EmptyModule } from './app/EmptyModule';
 import { Shell } from './app/Shell';
+import { AuthGate } from './auth/AuthGate';
 import { DronePage } from './drones/DronePage';
+import { PartnerPage } from './partners/PartnerPage';
+import { UserPage } from './users/UserPage';
 import { ZonePage } from './zones/ZonePage';
 
 const router = createBrowserRouter([
@@ -17,10 +22,10 @@ const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: '/', element: <Navigate to="/doi-tac/drone" replace /> },
-      { path: '/nguoi-dung', element: <EmptyModule title="Quản lý người dùng" /> },
+      { path: '/nguoi-dung/:userId?', element: <UserPage /> },
       { path: '/nguoi-dung/vuon', element: <EmptyModule title="Quản lý vườn" /> },
       { path: '/nguoi-dung/thong-tin-ca-nhan', element: <EmptyModule title="Quản lý thông tin cá nhân" /> },
-      { path: '/doi-tac', element: <EmptyModule title="Quản lý đối tác" /> },
+      { path: '/doi-tac/:partnerId?', element: <PartnerPage /> },
       { path: '/doi-tac/drone/:droneId?', element: <DronePage /> },
       { path: '/khu-vuc-bay/:zoneId?/:mode?', element: <ZonePage /> },
       { path: '*', element: <EmptyModule title="Không có trang này" missing /> },
@@ -28,8 +33,22 @@ const router = createBrowserRouter([
   },
 ]);
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // Lỗi quyền, sai dữ liệu thì thử lại cũng vậy; chỉ thử lại khi mạng hoặc máy chủ trục trặc.
+      retry: (count, error) => count < 1 && error instanceof ApiError && (error.status === 0 || error.status >= 500),
+    },
+  },
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <AuthGate>
+        <RouterProvider router={router} />
+      </AuthGate>
+    </QueryClientProvider>
   </StrictMode>,
 );

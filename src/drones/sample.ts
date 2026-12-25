@@ -4,7 +4,7 @@
  */
 import type { AirframeLayout, CropCapability, CropType, Drone, DroneState, Review } from './model';
 
-const dayFromNow = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+export const dayFromNow = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 const MODELS = {
   T50: { brand: 'DJI', modelName: 'Agras T50', layout: 'quad-coaxial', maxTakeoffWeightKg: 92, tankCapacityL: 40 },
@@ -16,12 +16,14 @@ const MODELS = {
 } satisfies Record<string, Pick<Drone, 'brand' | 'modelName' | 'maxTakeoffWeightKg' | 'tankCapacityL'> & { layout: AirframeLayout }>;
 
 const partner = (
+  id: string,
   displayName: string,
   province: string,
   phoneTail: string,
   licenseDays = 420,
   licenseClass: Drone['partner']['licenseClass'] = 'EQUIPMENT_CONTROL',
 ): Drone['partner'] => ({
+  id: `dt-${id}`,
   displayName,
   province,
   contactPhone: `0900 000 ${phoneTail}`,
@@ -30,15 +32,15 @@ const partner = (
 });
 
 const PARTNERS = {
-  tai: partner('Nguyễn Hữu Tài', 'Cần Thơ', '101'),
-  phuc: partner('Trần Văn Phúc', 'An Giang', '102', 230),
-  loan: partner('Lê Thị Kim Loan', 'Đồng Tháp', '103', 610),
-  khanh: partner('Phan Quốc Khánh', 'Vĩnh Long', '104', 88),
-  danh: partner('Huỳnh Công Danh', 'Cà Mau', '105', 340),
-  htx: partner('HTX Tân Phước Hưng', 'Cần Thơ', '106', 505),
-  dat: partner('Võ Thành Đạt', 'Đồng Tháp', '107', 190),
-  hien: partner('Đặng Minh Hiển', 'An Giang', '108', 365, 'BASIC_UNDER_2KG'),
-  son: partner('Bùi Ngọc Sơn', 'Vĩnh Long', '109', 275),
+  tai: partner('tai', 'Nguyễn Hữu Tài', 'Cần Thơ', '101'),
+  phuc: partner('phuc', 'Trần Văn Phúc', 'An Giang', '102', 230),
+  loan: partner('loan', 'Lê Thị Kim Loan', 'Đồng Tháp', '103', 610),
+  khanh: partner('khanh', 'Phan Quốc Khánh', 'Vĩnh Long', '104', 88),
+  danh: partner('danh', 'Huỳnh Công Danh', 'Cà Mau', '105', 340),
+  htx: partner('htx', 'HTX Tân Phước Hưng', 'Cần Thơ', '106', 505),
+  dat: partner('dat', 'Võ Thành Đạt', 'Đồng Tháp', '107', 190),
+  hien: partner('hien', 'Đặng Minh Hiển', 'An Giang', '108', 365, 'BASIC_UNDER_2KG'),
+  son: partner('son', 'Bùi Ngọc Sơn', 'Vĩnh Long', '109', 275),
 };
 
 const crop = (
@@ -159,6 +161,10 @@ export const SAMPLE_DRONES: Drone[] = ENTRIES.map((e, i) => {
     stateLabel: e.state ?? 'APPROVED',
     reviewNote: e.note ?? null,
     createdAt: dayFromNow(-e.sent),
+    registrationDocKey: 'mau',
+    imageUrl: null,
+    swathWidthM: e.crops[0]!.swathWidthM,
+    productivityHaPerHour: e.crops[0]!.productivityHaPerHour,
     completedOrders: e.orders ?? 0,
     crops: e.crops,
     starCounts: e.stars ?? [0, 0, 0, 0, 0],

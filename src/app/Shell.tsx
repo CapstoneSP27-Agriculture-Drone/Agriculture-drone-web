@@ -1,6 +1,9 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+
+import { useManager } from '../auth/manager';
+import { endSession } from '../auth/session';
 
 const NAV = [
   {
@@ -21,7 +24,10 @@ const NAV = [
 
 export function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const manager = useManager();
   const closeMenu = () => setMenuOpen(false);
+  const isUnder = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
   return (
     <div className="shell">
@@ -47,27 +53,49 @@ export function Shell() {
         </div>
         <nav id="menu-chinh" aria-label="Menu chính">
           <ul>
-            {NAV.map((group) => (
-              <li key={group.to}>
-                <NavLink to={group.to} end={group.children.length > 0} className="nav-group" onClick={closeMenu}>
-                  {group.label}
-                </NavLink>
-                {group.children.length > 0 && (
-                  <ul className="nav-children">
-                    {group.children.map((item) => (
-                      <li key={item.to}>
-                        <NavLink to={item.to} className="nav-item" onClick={closeMenu}>
-                          {item.label}
-                        </NavLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+            {NAV.map((group) => {
+              // /doi-tac/<id> là trang đối tác, còn /doi-tac/drone là mục con.
+              const active = isUnder(group.to) && !group.children.some((c) => isUnder(c.to));
+              return (
+                <li key={group.to}>
+                  <Link
+                    to={group.to}
+                    className={active ? 'nav-group active' : 'nav-group'}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={closeMenu}
+                  >
+                    {group.label}
+                  </Link>
+                  {group.children.length > 0 && (
+                    <ul className="nav-children">
+                      {group.children.map((item) => (
+                        <li key={item.to}>
+                          <NavLink to={item.to} className="nav-item" onClick={closeMenu}>
+                            {item.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
-        <p className="side-note">Phiên bản {__APP_VERSION__}, đang dùng dữ liệu mẫu</p>
+        <div className="side-note">
+          {manager && (
+            <>
+              <b>{manager.fullName ?? manager.phone ?? manager.email}</b>
+              <button type="button" className="button button-quiet" onClick={() => void endSession()}>
+                Đăng xuất
+              </button>
+            </>
+          )}
+          <p>
+            Phiên bản {__APP_VERSION__}
+            {!manager && ', đang dùng dữ liệu mẫu'}
+          </p>
+        </div>
       </header>
       <main id="noi-dung" tabIndex={-1}>
         <Outlet />

@@ -239,7 +239,7 @@ export function ZonePage() {
             Khu vực đối tác nhận bay
           </label>
         </fieldset>
-        <p className="map-warning">Ranh vùng là dữ liệu mẫu, không dùng để bay thật.</p>
+        <p className="map-warning">Module này còn dùng dữ liệu mẫu, không dùng để bay thật.</p>
       </section>
     </div>
   );

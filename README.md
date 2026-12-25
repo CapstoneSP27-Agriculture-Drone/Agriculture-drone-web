@@ -1,12 +1,12 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.3** · cập nhật 24/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.4** · cập nhật 24/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và đối tác dùng app mobile.
 
-> Bản 0.3 chạy bằng **dữ liệu mẫu**, chưa có đăng nhập và chưa nối backend. Mọi thay đổi chỉ nằm trong bộ nhớ, tải lại trang là về ban đầu.
+> Bản 0.4 có hai chế độ. Điền `.env.local` thì đăng nhập và dùng dữ liệu của backend; để trống thì chạy bằng **dữ liệu mẫu** như trước, tải lại trang là về ban đầu.
 >
-> Ranh vùng cấm bay trong bản này là số liệu bịa, **không dùng để quyết định bay thật**.
+> Module khu vực bay vẫn dùng dữ liệu mẫu ở cả hai chế độ. Ranh vùng cấm bay là số liệu bịa, **không dùng để quyết định bay thật**.
 
 ## Chạy
 
@@ -17,22 +17,42 @@ npm install
 npm run dev
 ```
 
+### Nối với backend
+
+1. Chép `.env.example` thành `.env.local`, điền `VITE_API_URL` (ví dụ `http://localhost:8080/api/v1`), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Dùng cùng dự án Supabase với backend và app mobile. Không điền service role key.
+2. Thêm địa chỉ web vào `CORS_ALLOWED_ORIGINS` của backend. `npm run dev` chạy ở `http://localhost:5173`.
+3. Chạy lại `npm run dev` rồi đăng nhập bằng số điện thoại hoặc email, nhận mã OTP.
+
+Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp vai trò này theo `BOOTSTRAP_ADMIN_PHONE`, nên tài khoản quản lý phải có đúng số điện thoại đó. Web không tạo tài khoản mới: tài khoản phải có sẵn trong Supabase (tạo ở trang quản trị Supabase hoặc đăng nhập app một lần).
+
 | Lệnh | Việc |
 | --- | --- |
 | `npm run build` | Kiểm tra kiểu rồi build ra `dist/` |
 | `npm run lint` | ESLint |
-| `npm test` | Test luật duyệt drone, vùng cấm bay, lọc, sắp xếp |
+| `npm test` | Test luật duyệt, vùng cấm bay, lọc, sắp xếp, ô đăng nhập, câu báo lỗi |
 
 ## Module
 
 | Module | Đường dẫn | Tình trạng |
 | --- | --- | --- |
-| Quản lý người dùng | `/nguoi-dung` | Để trống |
+| Quản lý người dùng | `/nguoi-dung` | Nối backend |
 | Quản lý vườn | `/nguoi-dung/vuon` | Để trống |
 | Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Để trống |
-| Quản lý đối tác | `/doi-tac` | Để trống |
-| Quản lý drone | `/doi-tac/drone` | Xong giao diện |
-| Quản lý khu vực bay | `/khu-vuc-bay` | Xong giao diện |
+| Quản lý đối tác | `/doi-tac` | Nối backend |
+| Quản lý drone | `/doi-tac/drone` | Nối backend, còn thiếu đánh giá và cặp drone–cây |
+| Quản lý khu vực bay | `/khu-vuc-bay` | Xong giao diện, backend chưa có API |
+
+## Quản lý người dùng
+
+- Danh sách theo trang, lọc theo tình trạng xác minh danh tính.
+- Xem giấy tờ tùy thân, duyệt hoặc từ chối kèm lý do. Ảnh nằm ở kho riêng tư, chỉ tải khi mở hồ sơ.
+- Khóa và mở khóa tài khoản, có hỏi lại. Không khóa được tài khoản quản lý.
+
+## Quản lý đối tác
+
+- Danh sách theo trang, lọc theo tình trạng hồ sơ.
+- Xem hồ sơ, giấy phép, drone; duyệt hoặc từ chối kèm lý do. Không duyệt được khi giấy phép hết hạn hoặc thiếu vị trí phục vụ.
+- Tạm ngưng kèm lý do và cho hoạt động lại. Giấy phép hết hạn thì phải nộp giấy mới trước.
 
 ## Quản lý drone
 
@@ -61,6 +81,11 @@ Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `src/app/` | Khung trang, menu, trang để trống |
+| `src/api/client.ts` | Nơi duy nhất gọi backend, đổi lỗi sang tiếng Việt |
+| `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
+| `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
+| `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
+| `src/users/`, `src/partners/` | Trang người dùng, trang đối tác |
 | `src/drones/model.ts` | Kiểu dữ liệu và luật, có test |
 | `src/drones/sample.ts` | Dữ liệu mẫu |
 | `src/drones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu drone |
@@ -70,16 +95,19 @@ Nền bản đồ là OpenStreetMap, dùng thử nghiệm thì được, chạy 
 | `src/zones/ZoneMap.tsx` | Bản đồ Leaflet, vẽ và kéo ranh |
 | `src/styles.css` | Màu, chữ, bố cục. Đổi màu ở khối `:root` (nền sáng) và `.detail` (khung tối) |
 
-## Nối API
+## Backend còn thiếu gì cho web
 
-Thay `src/drones/store.ts` và `src/zones/store.ts`.
+**Drone.**
 
-**Drone.** Backend hiện có `POST /api/v1/admin/drones/{id}/review`, còn thiếu:
-
-1. API liệt kê toàn bộ drone cho quản lý. Hiện chỉ lấy được drone qua từng đối tác.
-2. Đánh giá theo drone. Bảng đánh giá đã có, chưa có API.
+1. API liệt kê toàn bộ drone cho quản lý. Web đang mở từng đối tác để gom lại (`src/drones/store.ts`), nhiều đối tác sẽ chậm.
+2. Đánh giá và số đơn theo drone. Bảng đánh giá đã có, chưa có API. Web ẩn các cột này khi chạy với backend.
 3. Cặp drone–cây (`DroneCropCapability`): chưa có bảng và API. Backend đang lưu năng suất, bề rộng phun chung cho cả drone.
-4. Vai trò: FLOWS_SPEC ghi `MANAGER`, backend đang kiểm tra `ADMIN`.
+4. Vai trò: FLOWS_SPEC ghi `MANAGER`, backend đang dùng `ADMIN`; web theo backend.
+
+**Người dùng và đối tác.**
+
+1. Tìm theo tên hoặc số điện thoại: chưa có tham số tìm kiếm.
+2. Mức `LOWER_PRIORITY` của đối tác: backend nhận nhưng lưu thành `ACTIVE`, nên web chưa đưa ra lựa chọn này.
 
 **Khu vực bay.** Backend chưa có gì cho vùng cấm bay, cần:
 
@@ -94,3 +122,4 @@ Thay `src/drones/store.ts` và `src/zones/store.ts`.
 | 0.1 | 23/12/2026 | Khung web, menu các module, giao diện quản lý drone bằng dữ liệu mẫu |
 | 0.2 | 23/12/2026 | Phối lại màu: nền trắng, giảm xanh lá, xanh chanh chỉ để nhấn |
 | 0.3 | 24/12/2026 | Thêm module quản lý khu vực bay: bản đồ, thêm, sửa, kết thúc, xóa vùng cấm bay |
+| 0.4 | 24/12/2026 | Nối backend: đăng nhập OTP, quản lý người dùng và danh tính, quản lý đối tác, duyệt drone. Vẫn chạy được bằng dữ liệu mẫu |

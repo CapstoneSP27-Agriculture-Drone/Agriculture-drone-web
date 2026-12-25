@@ -1,25 +1,52 @@
+/** Nơi duy nhất giao diện lấy và sửa dữ liệu drone. */
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { get, getAll, write } from '../api/client';
+import { LIVE } from '../api/config';
+import type { PartnerDetail, PartnerRow, ReviewBody } from '../api/types';
+import { droneFrom, type CropType, type Drone } from './model';
+
+const PARALLEL = 6;
+
 /**
- * Nơi duy nhất giao diện lấy và sửa dữ liệu drone. Hiện giữ dữ liệu mẫu trong bộ nhớ: tải lại trang là về ban đầu.
- * Khi nối backend chỉ thay file này (xem README, mục "Nối API").
+ * Backend chưa có API liệt kê mọi drone, nên phải mở từng đối tác có drone để gom lại.
+ * Vài trăm đối tác trở lên sẽ chậm: khi backend có GET /admin/drones thì thay hàm này.
  */
-import { useSyncExternalStore } from 'react';
-
-import type { Drone } from './model';
-import { SAMPLE_DRONES } from './sample';
-
-let drones = SAMPLE_DRONES;
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+async function loadDrones(): Promise<Drone[]> {
+  if (!LIVE) return (await import('../api/sample')).sampleDrones();
+  const waiting = (await getAll<PartnerRow>('/admin/partners')).filter((p) => p.droneCount > 0);
+  const found: Drone[] = [];
+  const worker = async () => {
+    for (let row = waiting.pop(); row; row = waiting.pop()) {
+      const { profile } = await get<PartnerDetail>(`/admin/partners/${row.partnerId}`);
+      found.push(...profile.drones.map((d) => droneFrom(d, profile)));
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  return found;
 }
 
-export function useDrones(): Drone[] {
-  return useSyncExternalStore(subscribe, () => drones);
+export function useDrones() {
+  return useQuery({ queryKey: ['drones'], queryFn: loadDrones });
 }
 
-export function updateDrone(id: string, change: (drone: Drone) => Drone) {
-  drones = drones.map((d) => (d.id === id ? change(d) : d));
-  listeners.forEach((notify) => notify());
+export function useDroneActions() {
+  const queryClient = useQueryClient();
+  // Duyệt drone đổi cả số drone đã duyệt ở trang đối tác.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['drones'] }),
+      queryClient.invalidateQueries({ queryKey: ['partners'] }),
+    ]);
+  return {
+    async review(id: string, body: ReviewBody) {
+      await write('POST', `/admin/drones/${id}/review`, body);
+      await refresh();
+    },
+    /** Chỉ có ở dữ liệu mẫu: backend chưa có cặp drone–cây. */
+    async reviewCrop(id: string, cropType: CropType, rejectReason: string | null) {
+      (await import('../api/sample')).sampleCropReview(id, cropType, rejectReason);
+      await refresh();
+    },
+  };
 }

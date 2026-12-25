@@ -2,10 +2,10 @@
  * Kiểu dữ liệu và luật của module quản lý drone.
  * Tên trường theo DroneResponse của backend; cặp drone–cây theo FLOWS_SPEC §5 (DroneCropCapability).
  */
+import type { DroneResponse, DroneState, LicenseClass, PartnerProfile } from '../api/types';
 
-/** Trạng thái theo FLOWS_SPEC §6.2. Cặp drone–cây dùng chung bộ trạng thái này. */
-export type DroneState = 'SUBMITTED' | 'APPROVED' | 'DOC_REJECTED' | 'INACTIVE';
-export type LicenseClass = 'BASIC_UNDER_2KG' | 'EQUIPMENT_CONTROL';
+/** Cặp drone–cây dùng chung bộ trạng thái của drone. */
+export type { DroneState, LicenseClass };
 export type CropType = 'RICE' | 'DURIAN' | 'MANGO';
 export type AirframeLayout = 'quad-coaxial' | 'quad' | 'hexa';
 
@@ -34,22 +34,30 @@ export interface Drone {
   serialNumber: string;
   registrationNo: string;
   registrationExpiryDate: string;
+  registrationDocKey: string | null;
+  imageUrl: string | null;
   maxTakeoffWeightKg: number;
   tankCapacityL: number;
+  /** Số liệu khai chung cho cả máy. Có cặp drone–cây thì dùng số của từng cây. */
+  swathWidthM: number;
+  productivityHaPerHour: number;
   stateLabel: DroneState;
   reviewNote: string | null;
   createdAt: string;
-  completedOrders: number;
+  /** null: backend chưa có số liệu đơn và đánh giá. */
+  completedOrders: number | null;
+  /** Rỗng: backend chưa có cặp drone–cây. */
   crops: CropCapability[];
   /** Số lượt đánh giá theo số sao, từ 5 sao xuống 1 sao. */
   starCounts: [number, number, number, number, number];
   latestReviews: Review[];
   partner: {
+    id: string;
     displayName: string;
     contactPhone: string;
     province: string;
-    licenseClass: LicenseClass;
-    licenseExpiryDate: string;
+    licenseClass: LicenseClass | null;
+    licenseExpiryDate: string | null;
   };
 }
 
@@ -100,11 +108,42 @@ export function averageStars(drone: Drone): number | null {
   return drone.starCounts.reduce((sum, n, i) => sum + n * (5 - i), 0) / total;
 }
 
+/** Khung máy chỉ để vẽ minh họa: backend không lưu, nên đoán theo model quen thuộc. */
+export function guessLayout(brand: string, modelName: string): AirframeLayout {
+  const name = plain(`${brand} ${modelName}`);
+  if (/\bt(16|20|30)\b/.test(name)) return 'hexa';
+  if (/\bt(25|40|50|60|70|100)/.test(name)) return 'quad-coaxial';
+  return 'quad';
+}
+
+export function droneFrom(drone: DroneResponse, partner: PartnerProfile): Drone {
+  return {
+    ...drone,
+    layout: guessLayout(drone.brand, drone.modelName),
+    completedOrders: null,
+    crops: [],
+    starCounts: [0, 0, 0, 0, 0],
+    latestReviews: [],
+    partner: {
+      id: partner.userId,
+      displayName: partner.displayName,
+      contactPhone: partner.contactPhone ?? '',
+      province: partner.province ?? '',
+      licenseClass: partner.license?.licenseClass ?? null,
+      licenseExpiryDate: partner.license?.expiryDate ?? null,
+    },
+  };
+}
+
 /** Lý do chưa duyệt được drone (FLOWS_SPEC §7.7 bước 4). Mảng rỗng nghĩa là duyệt được. */
 export function approvalBlockers(drone: Drone, today: string): string[] {
   const blockers: string[] = [];
   if (daysUntil(drone.registrationExpiryDate, today) < 0) {
     blockers.push('Giấy đăng ký drone đã hết hạn.');
+  }
+  if (drone.partner.licenseClass === null || drone.partner.licenseExpiryDate === null) {
+    blockers.push('Đối tác chưa nộp đủ giấy phép điều khiển.');
+    return blockers;
   }
   if (daysUntil(drone.partner.licenseExpiryDate, today) < 0) {
     blockers.push('Giấy phép điều khiển của đối tác đã hết hạn.');
@@ -218,8 +257,9 @@ export function reviewCrop(drone: Drone, cropType: CropType, rejectReason: strin
   };
 }
 
+/** Nhận ngày yyyy-mm-dd hoặc mốc giờ UTC của backend, mốc giờ thì đổi sang ngày ở Việt Nam. */
 export function formatDate(date: string): string {
-  const [y, m, d] = date.slice(0, 10).split('-');
+  const [y, m, d] = (date.includes('T') ? todayInVietnam(new Date(date)) : date).split('-');
   return `${d}/${m}/${y}`;
 }
 

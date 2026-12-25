@@ -2,6 +2,8 @@ import { CircleCheck, CircleX, Clock3, PowerOff, Search, Star } from 'lucide-rea
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
+import { LIVE } from '../api/config';
+import { LoadState } from '../app/parts';
 import { DroneDetail } from './DroneDetail';
 import { DroneGlyph } from './DroneGlyph';
 import {
@@ -41,6 +43,10 @@ const SORTS: { value: DroneSort; label: string }[] = [
   { value: 'expiry', label: 'Hạn giấy gần nhất' },
 ];
 
+/** Backend chưa có cặp drone–cây, đánh giá và số đơn: chạy thật thì ẩn đi thay vì hiện số 0 sai. */
+const SHOWN_FILTERS = LIVE ? FILTERS.filter((f) => f.value !== 'NEW_CROP') : FILTERS;
+const SHOWN_SORTS = LIVE ? SORTS.filter((s) => !s.value.startsWith('rating')) : SORTS;
+
 const CROPS: CropType[] = ['RICE', 'DURIAN', 'MANGO'];
 
 const STATE_ICON = { SUBMITTED: Clock3, APPROVED: CircleCheck, DOC_REJECTED: CircleX, INACTIVE: PowerOff };
@@ -61,15 +67,37 @@ function pick<T extends string>(value: string | null, allowed: readonly T[], fal
 }
 
 export function DronePage() {
-  const drones = useDrones();
+  const { data, error, refetch } = useDrones();
+  if (data) return <Fleet drones={data} />;
+  return (
+    <div className="drone-page">
+      <title>Quản lý drone | AgriDrone</title>
+      <section className="panel fleet">
+        <h1>Quản lý drone</h1>
+        <LoadState what="drone" error={error} retry={() => void refetch()} />
+      </section>
+      <section className="panel detail" />
+    </div>
+  );
+}
+
+function Fleet({ drones }: { drones: Drone[] }) {
   const { droneId } = useParams();
   const [params, setParams] = useSearchParams();
   const today = todayInVietnam();
 
   const query = {
-    filter: pick(params.get('loc'), FILTERS.map((f) => f.value), 'ALL'),
-    crop: pick<CropType | 'ALL'>(params.get('cay'), CROPS, 'ALL'),
-    sort: pick(params.get('xep'), SORTS.map((s) => s.value), 'review-first'),
+    filter: pick(
+      params.get('loc'),
+      SHOWN_FILTERS.map((f) => f.value),
+      'ALL',
+    ),
+    crop: LIVE ? ('ALL' as const) : pick<CropType | 'ALL'>(params.get('cay'), CROPS, 'ALL'),
+    sort: pick(
+      params.get('xep'),
+      SHOWN_SORTS.map((s) => s.value),
+      'review-first',
+    ),
     search: params.get('tim') ?? '',
   };
   const rows = queryDrones(drones, query, today);
@@ -100,7 +128,7 @@ export function DronePage() {
         </h1>
 
         <div className="filters" role="group" aria-label="Lọc theo trạng thái">
-          {FILTERS.map((f) => (
+          {SHOWN_FILTERS.map((f) => (
             <button
               key={f.value}
               type="button"
@@ -124,21 +152,23 @@ export function DronePage() {
               onChange={(e) => setParam('tim', e.target.value, '')}
             />
           </label>
-          <label className="select">
-            <span>Cây</span>
-            <select value={query.crop} onChange={(e) => setParam('cay', e.target.value, 'ALL')}>
-              <option value="ALL">Mọi loại</option>
-              {CROPS.map((c) => (
-                <option key={c} value={c}>
-                  {CROP_LABEL[c]}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!LIVE && (
+            <label className="select">
+              <span>Cây</span>
+              <select value={query.crop} onChange={(e) => setParam('cay', e.target.value, 'ALL')}>
+                <option value="ALL">Mọi loại</option>
+                {CROPS.map((c) => (
+                  <option key={c} value={c}>
+                    {CROP_LABEL[c]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="select">
             <span>Xếp</span>
             <select value={query.sort} onChange={(e) => setParam('xep', e.target.value, 'review-first')}>
-              {SORTS.map((s) => (
+              {SHOWN_SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
                 </option>
@@ -157,10 +187,14 @@ export function DronePage() {
                 <th scope="col">Drone</th>
                 <th scope="col">Đối tác</th>
                 <th scope="col">Trạng thái</th>
-                <th scope="col">Đánh giá</th>
-                <th scope="col" className="num">
-                  Đơn đã phun
-                </th>
+                {!LIVE && (
+                  <>
+                    <th scope="col">Đánh giá</th>
+                    <th scope="col" className="num cell-orders">
+                      Đơn đã phun
+                    </th>
+                  </>
+                )}
                 <th scope="col">Hạn giấy đăng ký</th>
               </tr>
             </thead>
@@ -170,6 +204,10 @@ export function DronePage() {
               ))}
             </tbody>
           </table>
+        ) : drones.length === 0 ? (
+          <div className="no-rows">
+            <p>Chưa đối tác nào khai drone.</p>
+          </div>
         ) : (
           <div className="no-rows">
             <p>Không có drone nào khớp với bộ lọc này.</p>
@@ -184,17 +222,29 @@ export function DronePage() {
         <DroneDetail key={selected.id} drone={selected} today={today} backTo={`/doi-tac/drone?${params}`} />
       ) : (
         <section className="panel detail detail-missing">
-          <p>Không tìm thấy drone này.</p>
-          <Link to="/doi-tac/drone" className="button button-quiet">
-            Về danh sách drone
-          </Link>
+          <p>{droneId ? 'Không tìm thấy drone này.' : 'Chưa có drone nào để xem.'}</p>
+          {droneId && (
+            <Link to="/doi-tac/drone" className="button button-quiet">
+              Về danh sách drone
+            </Link>
+          )}
         </section>
       )}
     </div>
   );
 }
 
-function DroneRow({ drone, today, selected, search }: { drone: Drone; today: string; selected: boolean; search: string }) {
+function DroneRow({
+  drone,
+  today,
+  selected,
+  search,
+}: {
+  drone: Drone;
+  today: string;
+  selected: boolean;
+  search: string;
+}) {
   const stars = averageStars(drone);
   const newCrops = drone.stateLabel === 'APPROVED' ? drone.crops.filter((c) => c.state === 'SUBMITTED') : [];
 
@@ -219,19 +269,25 @@ function DroneRow({ drone, today, selected, search }: { drone: Drone; today: str
       </td>
       <td className="cell-state">
         <StateTag state={drone.stateLabel} />
-        {newCrops.length > 0 && <small>Chờ duyệt thêm {newCrops.map((c) => CROP_LABEL[c.cropType].toLowerCase()).join(', ')}</small>}
-      </td>
-      <td className="cell-stars">
-        {stars === null ? (
-          <small>Chưa có</small>
-        ) : (
-          <>
-            <Stars value={stars} />
-            <small>{reviewCount(drone)} lượt</small>
-          </>
+        {newCrops.length > 0 && (
+          <small>Chờ duyệt thêm {newCrops.map((c) => CROP_LABEL[c.cropType].toLowerCase()).join(', ')}</small>
         )}
       </td>
-      <td className="num cell-orders">{drone.completedOrders}</td>
+      {!LIVE && (
+        <>
+          <td className="cell-stars">
+            {stars === null ? (
+              <small>Chưa có</small>
+            ) : (
+              <>
+                <Stars value={stars} />
+                <small>{reviewCount(drone)} lượt</small>
+              </>
+            )}
+          </td>
+          <td className="num cell-orders">{drone.completedOrders}</td>
+        </>
+      )}
       <td className="cell-expiry">
         <Expiry date={drone.registrationExpiryDate} today={today} />
       </td>

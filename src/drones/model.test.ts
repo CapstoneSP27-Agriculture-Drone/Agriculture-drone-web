@@ -1,16 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
-import { approvalBlockers, approveDrone, averageStars, matchesFilter, queryDrones, type Drone, type DroneQuery } from './model';
+import {
+  approvalBlockers,
+  approveDrone,
+  averageStars,
+  droneFrom,
+  formatDate,
+  guessLayout,
+  matchesFilter,
+  queryDrones,
+  type Drone,
+  type DroneQuery,
+} from './model';
 
 const TODAY = '2026-12-23';
 
 function drone(over: Partial<Drone> = {}): Drone {
   return {
     id: 'd1', brand: 'DJI', modelName: 'Agras T40', layout: 'quad-coaxial', serialNumber: 'S1', registrationNo: 'R1',
-    registrationExpiryDate: '2027-06-01', maxTakeoffWeightKg: 90, tankCapacityL: 40, stateLabel: 'SUBMITTED',
+    registrationExpiryDate: '2027-06-01', registrationDocKey: null, imageUrl: null,
+    maxTakeoffWeightKg: 90, tankCapacityL: 40, swathWidthM: 9, productivityHaPerHour: 8, stateLabel: 'SUBMITTED',
     reviewNote: null, createdAt: '2026-12-01', completedOrders: 0, starCounts: [0, 0, 0, 0, 0], latestReviews: [],
     crops: [{ cropType: 'RICE', swathWidthM: 9, productivityHaPerHour: 8, state: 'SUBMITTED', reviewNote: null }],
-    partner: { displayName: 'Đặng Minh Hiển', contactPhone: '', province: 'Cần Thơ', licenseClass: 'EQUIPMENT_CONTROL', licenseExpiryDate: '2027-06-01' },
+    partner: { id: 'p1', displayName: 'Đặng Minh Hiển', contactPhone: '', province: 'Cần Thơ', licenseClass: 'EQUIPMENT_CONTROL', licenseExpiryDate: '2027-06-01' },
     ...over,
   };
 }
@@ -64,5 +76,31 @@ describe('danh sách drone', () => {
     const rows = [drone({ id: 'none' }), drone({ id: 'low', starCounts: [0, 0, 0, 0, 1] }), drone({ id: 'high', starCounts: [1, 0, 0, 0, 0] })];
     expect(queryDrones(rows, { ...all, sort: 'rating-asc' }, TODAY).map((d) => d.id)).toEqual(['low', 'high', 'none']);
     expect(queryDrones(rows, { ...all, sort: 'rating-desc' }, TODAY).map((d) => d.id)).toEqual(['high', 'low', 'none']);
+  });
+});
+
+describe('dữ liệu từ backend', () => {
+  it('đối tác chưa có giấy phép thì drone không duyệt được', () => {
+    const { partner, ...fields } = drone();
+    const live = droneFrom(fields, {
+      userId: 'p1', displayName: partner.displayName, contactPhone: null, dateOfBirth: null, baseLat: null, baseLng: null,
+      serviceRadiusKm: null, province: null, addressText: null, verificationStatus: 'PENDING', stateLabel: 'SUBMITTED',
+      verificationNote: null, license: null, drones: [],
+    });
+    expect(approvalBlockers(live, TODAY)).toEqual(['Đối tác chưa nộp đủ giấy phép điều khiển.']);
+    // Không được hiện 0 đơn, 0 sao khi thật ra là chưa có số liệu.
+    expect(live.completedOrders).toBeNull();
+    expect(live.crops).toEqual([]);
+  });
+
+  it('mốc giờ UTC đổi sang ngày ở Việt Nam', () => {
+    expect(formatDate('2026-12-23T18:30:00Z')).toBe('24/12/2026');
+    expect(formatDate('2026-12-23')).toBe('23/12/2026');
+  });
+
+  it('đoán khung máy theo model để vẽ minh họa', () => {
+    expect(guessLayout('DJI', 'Agras T30')).toBe('hexa');
+    expect(guessLayout('DJI', 'Agras T50')).toBe('quad-coaxial');
+    expect(guessLayout('XAG', 'P100 Pro')).toBe('quad');
   });
 });
