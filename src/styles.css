@@ -1976,6 +1976,154 @@ tr[data-selected='true'] .glyph rect {
   color: var(--quiet);
 }
 
+/* Trang chủ */
+
+.home-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  gap: var(--gap);
+  height: 100%;
+}
+
+/* Giữ sẵn chỗ để danh sách không nhảy khi số liệu về. */
+.home-totals {
+  min-height: 1.5em;
+  margin-top: 10px;
+  color: var(--quiet);
+}
+
+.home-page h2 {
+  font: 600 1.125rem/1.4 var(--display);
+}
+
+.task-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 28px 32px;
+  margin-top: 30px;
+}
+
+.tasks {
+  margin: 8px -12px 0;
+}
+
+.tasks a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  font-weight: 700;
+  transition: background-color 150ms;
+}
+
+.tasks a > b {
+  font: 600 1.625rem/1 var(--display);
+}
+
+.tasks[data-urgent='true'] a > b {
+  color: var(--bad);
+}
+
+.tasks small {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks svg {
+  color: var(--quiet);
+}
+
+.tasks a[data-empty='true'],
+.tasks a[data-empty='true'] > b {
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+.running {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.running ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 4px;
+  margin: 8px -12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.running a {
+  display: block;
+  height: 100%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  transition: background-color 150ms;
+}
+
+.running b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font: 600 1.625rem/1.2 var(--display);
+}
+
+.flights {
+  gap: 10px;
+  padding-top: 32px;
+}
+
+.flights > p {
+  color: var(--quiet);
+}
+
+.flights ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flights li + li {
+  border-top: 1px solid var(--line);
+}
+
+.flights li a {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 0;
+}
+
+.flight-date b {
+  font: 600 1.125rem/1.35 var(--display);
+}
+
+.flights .button {
+  flex: none;
+  margin-top: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tasks a:hover,
+  .running a:hover {
+    background: var(--soft);
+  }
+
+  .flights li a:hover span + span b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 /* Danh sách hẹp: bớt cột, rồi chuyển hàng thành thẻ. */
 
 @container (max-width: 800px) {
@@ -2061,13 +2209,15 @@ tr[data-selected='true'] .glyph rect {
     align-self: flex-start;
   }
 
-  .settings-page {
+  .settings-page,
+  .home-page {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
   }
 
   .settings-page .fleet,
-  .settings-page .detail {
+  .settings-page .detail,
+  .home-page > .panel {
     overflow: visible;
   }
 

@@ -1,6 +1,6 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.8** · cập nhật 25/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 0.9** · cập nhật 27/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và phi công dùng app mobile.
 
@@ -35,6 +35,7 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 
 | Module | Đường dẫn | Tình trạng |
 | --- | --- | --- |
+| Trang chủ | `/` | Nối backend cho người dùng, phi công, drone; phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
 | Quản lý người dùng | `/nguoi-dung` | Nối backend |
 | Quản lý vườn | `/nguoi-dung/vuon` | Xong giao diện, backend chưa có API |
 | Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Nối backend, phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
@@ -44,6 +45,13 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 | Quản lý hợp đồng | `/hop-dong` | Xong giao diện, backend chưa có API |
 | Quản lý khu vực bay | `/khu-vuc-bay` | Xong giao diện, backend chưa có API |
 | Giá và quy định | `/gia-va-quy-dinh` | Xong giao diện, backend chưa có API |
+
+## Trang chủ
+
+- Việc đang chờ quản lý, chia hai nhóm: hợp đồng có vấn đề (khiếu nại, ngày bay vướng vùng cấm, xin dời lịch, trả tiền trễ) và hồ sơ chờ duyệt (danh tính, phi công, drone, cây mới, vườn). Bấm vào là tới danh sách; việc nào trang đích có bộ lọc thì đã lọc sẵn.
+- Số hợp đồng đang chạy ở từng bước, và 7 chuyến bay gần nhất đã chốt lịch.
+- Tổng số việc cộng theo từng mục: một hợp đồng vừa xin dời lịch vừa vướng vùng cấm tính là hai việc.
+- Chạy với backend thì ẩn vườn, hợp đồng, cây mới và lịch bay, để không trộn số mẫu vào số thật.
 
 ## Quản lý người dùng
 
@@ -137,6 +145,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
 | `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
+| `src/home/` | Trang chủ. Cách gom việc và lịch bay ở `model.ts`, có test |
 | `src/kyc/` | Duyệt hồ sơ KYC và hồ sơ đối tác, có test |
 | `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, phi công |
 | `src/gardens/model.ts`, `src/orders/model.ts` | Luật duyệt vườn; luật dời lịch, khiếu nại. Có test |
@@ -195,3 +204,4 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | 0.6 | 25/12/2026 | Đổi nền bản đồ sang ảnh vệ tinh Esri, có nút chuyển sang bản đồ đường phố. Màu ranh vùng cấm và vườn đổi theo nền cho dễ thấy |
 | 0.7 | 25/12/2026 | Menu: khối có mục con bấm để sổ ra. Trang danh sách người dùng và danh sách đối tác thành mục con đầu tiên |
 | 0.8 | 25/12/2026 | Đổi "đối tác" thành "phi công", đường dẫn `/doi-tac` thành `/phi-cong`. Trang giá bỏ hai nhóm "Tạo hợp đồng và thực hiện", "Vườn và giấy tờ". Ghi rõ thuốc luôn do khách chuẩn bị |
+| 0.9 | 27/12/2026 | Thêm trang chủ: việc đang chờ xử lý, hợp đồng đang chạy, lịch bay sắp tới. Mở web là vào trang này thay vì trang drone. Trong bản này còn có trang duyệt hồ sơ KYC và hồ sơ đối tác (gộp ngày 25/12) |

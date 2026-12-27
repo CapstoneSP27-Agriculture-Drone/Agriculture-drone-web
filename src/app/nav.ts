@@ -7,6 +7,7 @@ export interface NavItem {
 export type NavBlock = NavItem | { label: string; items: NavItem[] };
 
 export const NAV: NavBlock[] = [
+  { to: '/', label: 'Trang chủ' },
   {
     label: 'Quản lý người dùng',
     items: [

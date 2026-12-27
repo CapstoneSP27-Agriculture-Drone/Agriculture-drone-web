@@ -6,7 +6,7 @@ import './styles.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 
 import { ApiError } from './api/client';
 import { NotFound } from './app/NotFound';
@@ -14,6 +14,7 @@ import { Shell } from './app/Shell';
 import { AuthGate } from './auth/AuthGate';
 import { DronePage } from './drones/DronePage';
 import { GardenPage } from './gardens/GardenPage';
+import { HomePage } from './home/HomePage';
 import { OrderPage } from './orders/OrderPage';
 import { PartnerPage } from './partners/PartnerPage';
 import { SettingsPage } from './settings/SettingsPage';
@@ -27,7 +28,7 @@ const router = createBrowserRouter([
   {
     element: <Shell />,
     children: [
-      { path: '/', element: <Navigate to="/phi-cong/drone" replace /> },
+      { path: '/', element: <HomePage /> },
       { path: '/nguoi-dung/:userId?', element: <UserPage /> },
       { path: '/nguoi-dung/vuon/:gardenId?', element: <GardenPage /> },
       { path: '/nguoi-dung/thong-tin-ca-nhan/:userId?', element: <ProfilePage /> },

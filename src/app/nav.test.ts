@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { findPlace } from './nav';
 
 test.each([
+  ['/', 'Trang chủ', '/'],
   ['/phi-cong', 'Quản lý phi công', '/phi-cong'],
   ['/phi-cong/p-1', 'Quản lý phi công', '/phi-cong'],
   ['/phi-cong/drone', 'Quản lý phi công', '/phi-cong/drone'],
@@ -15,6 +16,6 @@ test.each([
 });
 
 test('trang không có trong menu thì không mục nào được chọn', () => {
-  expect(findPlace('/')).toBeUndefined();
+  expect(findPlace('/khong-co')).toBeUndefined();
   expect(findPlace('/phi-cong-khac')).toBeUndefined();
 });
