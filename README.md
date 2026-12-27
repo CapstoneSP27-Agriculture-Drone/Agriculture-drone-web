@@ -1,6 +1,6 @@
 # AgriDrone Web: cổng quản lý
 
-**Phiên bản 0.9** · cập nhật 27/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
+**Phiên bản 1.0** · cập nhật 27/12/2026 · [lịch sử phiên bản](#lịch-sử-phiên-bản)
 
 Web dành cho nhân viên quản lý của sàn kết nối dịch vụ phun thuốc bằng drone. Khách hàng và phi công dùng app mobile.
 
@@ -50,6 +50,7 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 
 - Việc đang chờ quản lý, chia hai nhóm: hợp đồng có vấn đề (khiếu nại, ngày bay vướng vùng cấm, xin dời lịch, trả tiền trễ) và hồ sơ chờ duyệt (danh tính, phi công, drone, cây mới, vườn). Bấm vào là tới danh sách; việc nào trang đích có bộ lọc thì đã lọc sẵn.
 - Số hợp đồng đang chạy ở từng bước, và 7 chuyến bay gần nhất đã chốt lịch.
+- Hình 3D drone đáp xuống bãi giữa ruộng lúa chỉ để minh họa, không gắn với drone nào trong hệ thống. Mỗi lần mở web chỉ chạy một lần rồi đứng yên, kéo để xoay; máy bật giảm chuyển động thì drone đậu sẵn.
 - Tổng số việc cộng theo từng mục: một hợp đồng vừa xin dời lịch vừa vướng vùng cấm tính là hai việc.
 - Chạy với backend thì ẩn vườn, hợp đồng, cây mới và lịch bay, để không trộn số mẫu vào số thật.
 
@@ -156,6 +157,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | `src/drones/sample.ts` | Dữ liệu mẫu |
 | `src/drones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu drone |
 | `src/drones/airframe.ts` | Dựng mô hình drone 3D |
+| `src/drones/Turntable.tsx` | Khung hiện mô hình 3D xoay được, dùng cho trang chi tiết drone và `src/home/HomeStage.tsx` |
 | `src/zones/model.ts` | Luật vùng cấm bay và phép tính hình học, có test |
 | `src/zones/store.ts` | Chỗ duy nhất đọc và ghi dữ liệu khu vực bay |
 | `src/zones/baseMap.ts` | Nền bản đồ dùng chung cho vườn và khu vực bay |
@@ -205,3 +207,4 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | 0.7 | 25/12/2026 | Menu: khối có mục con bấm để sổ ra. Trang danh sách người dùng và danh sách đối tác thành mục con đầu tiên |
 | 0.8 | 25/12/2026 | Đổi "đối tác" thành "phi công", đường dẫn `/doi-tac` thành `/phi-cong`. Trang giá bỏ hai nhóm "Tạo hợp đồng và thực hiện", "Vườn và giấy tờ". Ghi rõ thuốc luôn do khách chuẩn bị |
 | 0.9 | 27/12/2026 | Thêm trang chủ: việc đang chờ xử lý, hợp đồng đang chạy, lịch bay sắp tới. Mở web là vào trang này thay vì trang drone. Trong bản này còn có trang duyệt hồ sơ KYC và hồ sơ đối tác (gộp ngày 25/12) |
+| 1.0 | 27/12/2026 | Trang chủ có hình 3D drone đáp xuống giữa ruộng lúa. Mô hình drone thêm chi tiết (mắt camera, ăng-ten, ống dẫn thuốc, khe tản nhiệt), dùng chung cho trang chi tiết drone |

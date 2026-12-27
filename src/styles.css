@@ -1985,6 +1985,30 @@ tr[data-selected='true'] .glyph rect {
   height: 100%;
 }
 
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+}
+
+/* Khung cao cố định để danh sách bên dưới không nhảy khi mô hình tải xong. */
+.home-stage {
+  height: 290px;
+  margin: -24px -20px 0 0;
+}
+
+.home-stage > * {
+  height: 100%;
+}
+
+.home-stage canvas {
+  transition: opacity 300ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
 /* Giữ sẵn chỗ để danh sách không nhảy khi số liệu về. */
 .home-totals {
   min-height: 1.5em;
@@ -2000,7 +2024,7 @@ tr[data-selected='true'] .glyph rect {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 28px 32px;
-  margin-top: 30px;
+  margin-top: 16px;
 }
 
 .tasks {
@@ -2134,6 +2158,16 @@ tr[data-selected='true'] .glyph rect {
 }
 
 @container (max-width: 640px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .home-stage {
+    height: 230px;
+    margin: 0 -12px;
+  }
+
   thead {
     position: absolute;
     clip-path: inset(50%);

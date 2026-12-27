@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
 
 import { errorText, get } from '../api/client';
@@ -14,6 +15,9 @@ import { useSettings } from '../settings/store';
 import { nameOf } from '../users/model';
 import { useZones } from '../zones/store';
 import { droneTasks, gardenTask, nameList, orderTasks, RUNNING_STATES, upcomingFlights, type Task } from './model';
+
+// Thư viện 3D nặng: tải sau để số liệu hiện trước.
+const HomeStage = lazy(() => import('./HomeStage'));
 
 const FLIGHTS_SHOWN = 7;
 
@@ -76,11 +80,20 @@ export function HomePage() {
     <div className="home-page">
       <title>Trang chủ | AgriDrone</title>
       <section className="panel fleet" aria-labelledby="home-title">
-        <h1 id="home-title">
-          <i>Đang chờ xử lý</i>
-          <b>{loading ? 'Đang đếm' : failed ? `Ít nhất ${total} việc` : total === 0 ? 'Không còn việc nào' : `${total} việc`}</b>
-        </h1>
-        <p className="home-totals">{!loading && totals.length > 0 && `Hệ thống có ${totals.join(', ')}.`}</p>
+        <header className="home-hero">
+          <div>
+            <h1 id="home-title">
+              <i>Đang chờ xử lý</i>
+              <b>{loading ? 'Đang đếm' : failed ? `Ít nhất ${total} việc` : total === 0 ? 'Không còn việc nào' : `${total} việc`}</b>
+            </h1>
+            <p className="home-totals">{!loading && totals.length > 0 && `Hệ thống có ${totals.join(', ')}.`}</p>
+          </div>
+          <div className="home-stage">
+            <Suspense>
+              <HomeStage />
+            </Suspense>
+          </div>
+        </header>
 
         <div className="task-groups">
           {problems.length > 0 && <TaskGroup title="Hợp đồng có vấn đề" rows={problems} urgent />}
