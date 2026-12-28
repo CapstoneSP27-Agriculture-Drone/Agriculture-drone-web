@@ -72,6 +72,11 @@ export async function write<T>(method: 'POST' | 'PATCH', path: string, body: obj
   return (await send(path, init)).json() as Promise<T>;
 }
 
+export async function del(path: string): Promise<void> {
+  if (!LIVE) return;
+  await send(path, { method: 'DELETE' });
+}
+
 /** Ảnh giấy tờ nằm ở kho riêng tư nên phải tải kèm phiên đăng nhập, không đặt thẳng vào thẻ img được. */
 export async function getDocument(storageKey: string): Promise<Blob> {
   if (!LIVE) return (await import('./sample')).sampleDocument();

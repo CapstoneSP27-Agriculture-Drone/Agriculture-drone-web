@@ -1,23 +1,119 @@
 /**
- * Nơi duy nhất giao diện lấy và sửa dữ liệu khu vực bay. Hiện giữ dữ liệu mẫu trong bộ nhớ: tải lại trang là về ban đầu.
- * Khi nối backend chỉ thay file này (xem README, mục "Backend còn thiếu gì cho web").
+ * Nơi duy nhất giao diện lấy và sửa dữ liệu khu vực cấm bay.
+ * Kết nối Backend /api/v1/admin/no-fly-zones khi LIVE = true; giữ dữ liệu mẫu khi !LIVE.
  */
+import { useEffect } from 'react';
+
+import { del, get, write } from '../api/client';
+import { LIVE } from '../api/config';
 import { memoryStore } from '../app/memoryStore';
-import type { NoFlyZone } from './model';
+import type { LatLng, NoFlyZone } from './model';
 import { SAMPLE_ZONES } from './sample';
 
 export { SAMPLE_SERVICE_AREAS as SERVICE_AREAS } from './sample';
 
-const zones = memoryStore(SAMPLE_ZONES);
-
-export const useZones = zones.use;
-
-/** Thêm mới, hoặc thay vùng đã có cùng id. */
-export function saveZone(zone: NoFlyZone) {
-  const all = zones.get();
-  zones.set(all.some((z) => z.id === zone.id) ? all.map((z) => (z.id === zone.id ? zone : z)) : [...all, zone]);
+interface BackendNoFlyZone {
+  id: string;
+  name: string;
+  description: string | null;
+  geometryGeoJson: string;
+  validFrom: string | null;
+  validTo: string | null;
+  active: boolean;
 }
 
-export function deleteZone(id: string) {
+function parseRingFromGeoJson(raw: string): LatLng[] {
+  try {
+    const parsed = JSON.parse(raw) as { type?: string; coordinates?: number[][][] };
+    const coords = parsed.coordinates?.[0];
+    if (!Array.isArray(coords) || coords.length < 3) return [];
+    const limit = coords.length > 1 ? coords.length - 1 : coords.length;
+    const ring: LatLng[] = [];
+    for (let i = 0; i < limit; i++) {
+      const pt = coords[i];
+      if (Array.isArray(pt) && pt.length >= 2) {
+        ring.push([Number(pt[1]), Number(pt[0])]);
+      }
+    }
+    return ring;
+  } catch {
+    return [];
+  }
+}
+
+function ringToGeoJson(ring: LatLng[]): string {
+  const closed = ring.map(([lat, lng]) => [Number(lng.toFixed(6)), Number(lat.toFixed(6))]);
+  if (closed.length > 0) {
+    closed.push([closed[0][0], closed[0][1]]);
+  }
+  return JSON.stringify({ type: 'Polygon', coordinates: [closed] });
+}
+
+function toWebZone(dto: BackendNoFlyZone): NoFlyZone {
+  return {
+    id: dto.id,
+    name: dto.name,
+    ring: parseRingFromGeoJson(dto.geometryGeoJson),
+    validFrom: dto.validFrom ?? '2026-01-01',
+    validTo: dto.validTo ?? null,
+  };
+}
+
+const zones = memoryStore<NoFlyZone[]>(LIVE ? [] : SAMPLE_ZONES);
+let loadedOnce = !LIVE;
+let loadingPromise: Promise<void> | null = null;
+
+export async function refreshZones(): Promise<void> {
+  if (!LIVE) return;
+  if (loadingPromise) return loadingPromise;
+  loadingPromise = (async () => {
+    try {
+      const list = await get<BackendNoFlyZone[]>('/admin/no-fly-zones');
+      zones.set(list.filter((z) => z.active).map(toWebZone));
+      loadedOnce = true;
+    } finally {
+      loadingPromise = null;
+    }
+  })();
+  return loadingPromise;
+}
+
+export function useZones(): NoFlyZone[] {
+  const items = zones.use();
+  useEffect(() => {
+    if (LIVE && !loadedOnce) {
+      void refreshZones();
+    }
+  }, []);
+  return items;
+}
+
+/** Thêm mới, hoặc thay vùng đã có cùng id. */
+export async function saveZone(zone: NoFlyZone) {
+  const all = zones.get();
+  const exists = all.some((z) => z.id === zone.id);
+  if (!LIVE) {
+    zones.set(exists ? all.map((z) => (z.id === zone.id ? zone : z)) : [...all, zone]);
+    return;
+  }
+  const payload = {
+    name: zone.name,
+    description: null,
+    geometryGeoJson: ringToGeoJson(zone.ring),
+    validFrom: zone.validFrom || null,
+    validTo: zone.validTo || null,
+    active: true,
+  };
+  const saved = exists
+    ? await write<BackendNoFlyZone>('PATCH', `/admin/no-fly-zones/${zone.id}`, payload)
+    : await write<BackendNoFlyZone>('POST', '/admin/no-fly-zones', payload);
+  const mapped = toWebZone(saved);
+  zones.set(exists ? zones.get().map((z) => (z.id === zone.id ? mapped : z)) : [mapped, ...zones.get()]);
+}
+
+export async function deleteZone(id: string) {
+  if (LIVE) {
+    await del(`/admin/no-fly-zones/${id}`);
+  }
   zones.set(zones.get().filter((z) => z.id !== id));
 }
