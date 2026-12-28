@@ -43,9 +43,16 @@ export function useDroneActions() {
       await write('POST', `/admin/drones/${id}/review`, body);
       await refresh();
     },
-    /** Chỉ có ở dữ liệu mẫu: backend chưa có cặp drone–cây. */
     async reviewCrop(id: string, cropType: CropType, rejectReason: string | null) {
-      (await import('../api/sample')).sampleCropReview(id, cropType, rejectReason);
+      if (LIVE) {
+        const body: ReviewBody =
+          rejectReason === null
+            ? { decision: 'APPROVED' }
+            : { decision: 'REJECTED', reason: rejectReason };
+        await write('POST', `/admin/drones/${id}/crops/${cropType}/review`, body);
+      } else {
+        (await import('../api/sample')).sampleCropReview(id, cropType, rejectReason);
+      }
       await refresh();
     },
   };

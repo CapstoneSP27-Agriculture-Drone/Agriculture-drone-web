@@ -121,7 +121,7 @@ export function droneFrom(drone: DroneResponse, partner: PartnerProfile): Drone 
     ...drone,
     layout: guessLayout(drone.brand, drone.modelName),
     completedOrders: null,
-    crops: [],
+    crops: drone.crops ?? [],
     starCounts: [0, 0, 0, 0, 0],
     latestReviews: [],
     partner: {
