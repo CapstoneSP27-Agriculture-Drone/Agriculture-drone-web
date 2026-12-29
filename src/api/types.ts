@@ -10,6 +10,15 @@ export type LicenseClass = 'BASIC_UNDER_2KG' | 'EQUIPMENT_CONTROL';
 export type PartnerState = 'SUBMITTED' | 'ACTIVE' | 'DOC_REJECTED' | 'SUSPENDED';
 /** Trạng thái drone theo FLOWS_SPEC §6.2. */
 export type DroneState = 'SUBMITTED' | 'APPROVED' | 'DOC_REJECTED' | 'INACTIVE';
+export type CropType = 'RICE' | 'DURIAN' | 'MANGO';
+
+export interface CropCapabilityResponse {
+  cropType: CropType;
+  swathWidthM: number;
+  productivityHaPerHour: number;
+  state: DroneState;
+  reviewNote: string | null;
+}
 
 export interface Page<T> {
   items: T[];
@@ -65,6 +74,7 @@ export interface DroneResponse {
   swathWidthM: number;
   productivityHaPerHour: number;
   imageUrl: string | null;
+  crops?: CropCapabilityResponse[];
   stateLabel: DroneState;
   reviewNote: string | null;
   createdAt: string;

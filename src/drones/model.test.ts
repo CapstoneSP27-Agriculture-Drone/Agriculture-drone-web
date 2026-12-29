@@ -90,7 +90,16 @@ describe('dữ liệu từ backend', () => {
     expect(approvalBlockers(live, TODAY)).toEqual(['Phi công chưa nộp đủ giấy phép điều khiển.']);
     // Không được hiện 0 đơn, 0 sao khi thật ra là chưa có số liệu.
     expect(live.completedOrders).toBeNull();
-    expect(live.crops).toEqual([]);
+    expect(live.crops).toEqual(fields.crops);
+
+    // Khi backend trả về drone chưa khai báo cặp drone–cây thì mặc định mảng rỗng.
+    const { crops: _ignored, ...withoutCrops } = fields;
+    const liveWithoutCrops = droneFrom(withoutCrops, {
+      userId: 'p1', displayName: partner.displayName, contactPhone: null, dateOfBirth: null, baseLat: null, baseLng: null,
+      serviceRadiusKm: null, province: null, addressText: null, verificationStatus: 'PENDING', stateLabel: 'SUBMITTED',
+      verificationNote: null, license: null, drones: [],
+    });
+    expect(liveWithoutCrops.crops).toEqual([]);
   });
 
   it('mốc giờ UTC đổi sang ngày ở Việt Nam', () => {
