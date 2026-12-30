@@ -2,7 +2,7 @@
 
 export type Role = 'FARMER' | 'PARTNER' | 'PILOT' | 'ADMIN';
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'LOCKED';
-export type KycStatus = 'UNSUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type KycStatus = 'UNSUBMITTED' | 'RETRY_REQUIRED' | 'PENDING' | 'APPROVED' | 'REJECTED';
 export type VerificationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type OperationalStatus = 'ACTIVE' | 'LOWER_PRIORITY' | 'SUSPENDED';
 export type LicenseClass = 'BASIC_UNDER_2KG' | 'EQUIPMENT_CONTROL';
@@ -54,6 +54,30 @@ export interface UserResponse {
   province: string | null;
   addressText: string | null;
   createdAt: string;
+}
+
+/** Một dòng ở trang quản lý tài khoản. */
+export type AccountRow = Pick<
+  UserResponse,
+  'id' | 'fullName' | 'phone' | 'email' | 'role' | 'status' | 'kycStatus' | 'createdAt'
+>;
+
+export interface AccountDetail extends AccountRow {
+  province: string | null;
+  addressText: string | null;
+  updatedAt: string;
+  /** Gửi lại khi đổi vai trò, để không ghi đè thay đổi của người khác. */
+  version: number;
+  /** Các vai trò được phép chuyển sang. Rỗng thì không đổi được. */
+  assignableRoles: Role[];
+}
+
+/** Kết quả đăng nhập quản lý: token là phiên Supabase thật. */
+export interface AdminSession {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  user: UserResponse;
 }
 
 export interface PartnerRow {

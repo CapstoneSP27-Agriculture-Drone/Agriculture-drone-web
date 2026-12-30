@@ -5,8 +5,10 @@
 import { approveDrone, rejectDrone, reviewCrop, type CropType, type Drone } from '../drones/model';
 import { dayFromNow, SAMPLE_DRONES } from '../drones/sample';
 import { CUSTOMERS } from '../users/customers';
-import { ApiError } from './client';
+import { ApiError, toApiError } from './client';
 import type {
+  AccountDetail,
+  AccountRow,
   AccountStatus,
   KycStatus,
   LicenseClass,
@@ -16,6 +18,7 @@ import type {
   PartnerRow,
   PartnerState,
   ReviewBody,
+  Role,
   UserResponse,
   VerificationStatus,
 } from './types';
@@ -158,6 +161,39 @@ function changeUser(id: string, change: Partial<UserResponse>): UserResponse {
   return find(users.find((u) => u.id === id));
 }
 
+const accountRow = ({ id, fullName, phone, email, role, status, kycStatus, createdAt }: UserResponse): AccountRow => ({
+  id, fullName, phone, email, role, status, kycStatus, createdAt,
+});
+
+/** Số lần đổi vai trò của từng tài khoản. */
+const versions = new Map<string, number>();
+
+/** Coi 'ql-mau' là người đang thao tác: không tự đổi vai trò của mình được. */
+function accountDetail(u: UserResponse): AccountDetail {
+  const allowed: Role[] = [
+    'FARMER',
+    ...(partners.some((p) => p.id === u.id && p.verification === 'APPROVED') ? (['PARTNER'] as const) : []),
+    ...(u.status === 'ACTIVE' ? (['ADMIN'] as const) : []),
+  ];
+  return {
+    ...accountRow(u),
+    province: u.province,
+    addressText: u.addressText,
+    updatedAt: u.createdAt,
+    version: versions.get(u.id) ?? 0,
+    assignableRoles: u.id === 'ql-mau' ? [] : allowed.filter((r) => r !== u.role),
+  };
+}
+
+function matchesSearch(u: UserResponse, search: string): boolean {
+  const text = search.trim().toLowerCase();
+  const digits = text.replace(/\D/g, '');
+  return (
+    `${u.fullName ?? ''} ${u.email ?? ''}`.toLowerCase().includes(text) ||
+    (digits !== '' && (u.phone ?? '').replace(/\D/g, '').includes(digits))
+  );
+}
+
 function changePartner(id: string, change: Partial<SamplePartner>) {
   partners = partners.map((p) => (p.id === id ? { ...p, ...change } : p));
   return detailOf(find(partners.find((p) => p.id === id))).profile;
@@ -173,6 +209,20 @@ export function sampleRequest(method: string, path: string, body?: object): unkn
   switch (`${method} ${group}${id && '/id'}${action ? `/${action}` : ''}`) {
     case 'GET users':
       return pageOf(byNewest(users), url.searchParams);
+    case 'GET accounts': {
+      const role = url.searchParams.get('role');
+      const search = url.searchParams.get('search') ?? '';
+      const found = users.filter((u) => (!role || u.role === role) && (!status || u.status === status) && matchesSearch(u, search));
+      return pageOf(byNewest(found).map(accountRow), url.searchParams);
+    }
+    case 'GET accounts/id':
+      return accountDetail(find(users.find((u) => u.id === id)));
+    case 'PATCH accounts/id/role': {
+      const { role, version } = body as { role: Role; version: number };
+      if (version !== (versions.get(id) ?? 0)) throw toApiError(409, { code: 'ACCOUNT_CHANGED' });
+      versions.set(id, version + 1);
+      return accountDetail(changeUser(id, { role }));
+    }
     case 'GET kyc':
       return pageOf(byNewest(users.filter((u) => u.kycStatus === status)), url.searchParams);
     case 'GET users/id':

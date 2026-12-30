@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed, CircleX, Clock3, Search } from 'lucide-react';
+import { CircleCheck, CircleDashed, CircleX, Clock3, Search, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -7,7 +7,7 @@ import { errorText, FILTERS, KYC_PATH, PAGE_SIZE, PARTNER_PATH, STATUS_LABEL } f
 import { useLoad } from './useLoad';
 
 const SEARCH_DELAY_MS = 400;
-const STATUS_ICON = { UNSUBMITTED: CircleDashed, PENDING: Clock3, APPROVED: CircleCheck, REJECTED: CircleX };
+const STATUS_ICON = { UNSUBMITTED: CircleDashed, RETRY_REQUIRED: RotateCcw, PENDING: Clock3, APPROVED: CircleCheck, REJECTED: CircleX };
 
 export function StatusTag({ status }: { status: KycStatus }) {
   const Icon = STATUS_ICON[status];
