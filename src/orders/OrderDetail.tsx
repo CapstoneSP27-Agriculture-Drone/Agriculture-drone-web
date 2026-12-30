@@ -9,6 +9,7 @@ import { useSettings } from '../settings/store';
 import { BackLink } from '../users/UserDetail';
 import { useZones } from '../zones/store';
 import { ComplaintForm } from './ComplaintForm';
+import { EarlySettlementForm } from './EarlySettlementForm';
 import {
   CANCEL_LABEL,
   isOverdue,
@@ -47,6 +48,15 @@ export function OrderDetail({ order, orders, today, now, backTo }: Props) {
         <p>{order.gardenName}</p>
         <OrderTag state={order.state} />
       </div>
+
+      {order.state === 'IN_PROGRESS' && (
+        <EarlySettlementForm
+          orderId={order.id}
+          measuredAreaHa={garden?.areaHa ?? 1}
+          initialSprayedAreaHa={flightLog?.areaHa}
+          onSettled={setDone}
+        />
+      )}
 
       {order.cancelReason && (
         <p className="note">
