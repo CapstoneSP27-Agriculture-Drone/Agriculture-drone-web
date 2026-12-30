@@ -2,7 +2,13 @@
  * Kiểu dữ liệu và luật của module quản lý drone.
  * Tên trường theo DroneResponse của backend; cặp drone–cây theo FLOWS_SPEC §5 (DroneCropCapability).
  */
-import type { DroneResponse, DroneState, LicenseClass, PartnerProfile } from '../api/types';
+import type {
+  DroneResponse,
+  DroneState,
+  LicenseClass,
+  PartnerProfile,
+  PendingRegistrationResponse,
+} from '../api/types';
 
 /** Cặp drone–cây dùng chung bộ trạng thái của drone. */
 export type { DroneState, LicenseClass };
@@ -13,6 +19,7 @@ export interface CropCapability {
   cropType: CropType;
   swathWidthM: number;
   productivityHaPerHour: number;
+  hoursPerHa?: number | null;
   state: DroneState;
   reviewNote: string | null;
 }
@@ -42,7 +49,9 @@ export interface Drone {
   swathWidthM: number;
   productivityHaPerHour: number;
   stateLabel: DroneState;
+  inactiveReason?: string | null;
   reviewNote: string | null;
+  pendingRegistration?: PendingRegistrationResponse | null;
   createdAt: string;
   /** null: backend chưa có số liệu đơn và đánh giá. */
   completedOrders: number | null;
@@ -122,6 +131,8 @@ export function droneFrom(drone: DroneResponse, partner: PartnerProfile): Drone 
     layout: guessLayout(drone.brand, drone.modelName),
     completedOrders: null,
     crops: drone.crops ?? [],
+    inactiveReason: drone.inactiveReason ?? null,
+    pendingRegistration: drone.pendingRegistration ?? null,
     starCounts: [0, 0, 0, 0, 0],
     latestReviews: [],
     partner: {

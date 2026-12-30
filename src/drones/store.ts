@@ -55,5 +55,11 @@ export function useDroneActions() {
       }
       await refresh();
     },
+    async reviewRegistration(id: string, body: ReviewBody) {
+      if (LIVE) {
+        await write('POST', `/admin/drones/${id}/registration/review`, body);
+      }
+      await refresh();
+    },
   };
 }

@@ -16,6 +16,15 @@ export interface CropCapabilityResponse {
   cropType: CropType;
   swathWidthM: number;
   productivityHaPerHour: number;
+  hoursPerHa?: number | null;
+  state: DroneState;
+  reviewNote: string | null;
+}
+
+export interface PendingRegistrationResponse {
+  registrationNo: string | null;
+  registrationExpiryDate: string | null;
+  registrationDocKey: string | null;
   state: DroneState;
   reviewNote: string | null;
 }
@@ -76,7 +85,9 @@ export interface DroneResponse {
   imageUrl: string | null;
   crops?: CropCapabilityResponse[];
   stateLabel: DroneState;
+  inactiveReason?: string | null;
   reviewNote: string | null;
+  pendingRegistration?: PendingRegistrationResponse | null;
   createdAt: string;
 }
 
@@ -110,4 +121,7 @@ export interface PartnerDetail {
   documents: PartnerDocument[];
 }
 
-export type ReviewBody = { decision: 'APPROVED' } | { decision: 'REJECTED'; reason: string };
+export type CropRejection = { cropType: CropType; reason: string };
+export type ReviewBody =
+  | { decision: 'APPROVED'; rejectedCrops?: CropRejection[] }
+  | { decision: 'REJECTED'; reason: string };

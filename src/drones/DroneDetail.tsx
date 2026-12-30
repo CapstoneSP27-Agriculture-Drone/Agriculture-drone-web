@@ -28,19 +28,45 @@ const WORK_HOURS = 8;
 const REFERENCE_YIELD: Record<CropType, string | null> = {
   RICE: '30–70 ha/ngày',
   DURIAN: 'khoảng 4 ha/ngày',
-  MANGO: null,
+  MANGO: 'khoảng 7 ha/ngày',
 };
 
 export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: string; backTo: string }) {
   const [cropType, setCropType] = useState(
     () => (drone.crops.find((c) => c.state === 'SUBMITTED') ?? drone.crops[0])?.cropType,
   );
+  const [excludedCrops, setExcludedCrops] = useState<Partial<Record<CropType, string>>>({});
   const actions = useDroneActions();
   const [done, setDone] = useState('');
   const crop = drone.crops.find((c) => c.cropType === cropType);
   const { swathWidthM, productivityHaPerHour } = crop ?? drone;
   const name = `${drone.brand} ${drone.modelName}`;
   const cropName = crop && CROP_LABEL[crop.cropType].toLowerCase();
+
+  const pendingCrops = drone.crops.filter((c) => c.state === 'SUBMITTED');
+  const toggleExcludedCrop = (ct: CropType) => {
+    setExcludedCrops((prev) => {
+      const next = { ...prev };
+      if (ct in next) {
+        delete next[ct];
+      } else {
+        next[ct] = '';
+      }
+      return next;
+    });
+  };
+  const rejectedCropsPayload = Object.entries(excludedCrops).map(([ct, reason]) => ({
+    cropType: ct as CropType,
+    reason: (reason ?? '').trim(),
+  }));
+  const cropDecisionBlockers: string[] = [];
+  if (drone.stateLabel === 'SUBMITTED' && pendingCrops.length > 0) {
+    if (rejectedCropsPayload.length >= pendingCrops.length) {
+      cropDecisionBlockers.push('Đã bỏ tick tất cả cây trồng. Hãy chọn Từ chối drone.');
+    } else if (rejectedCropsPayload.some((r) => !r.reason)) {
+      cropDecisionBlockers.push('Mỗi loại cây bị bỏ tick đều phải nhập lý do.');
+    }
+  }
 
   return (
     <section className="panel detail" aria-labelledby="detail-title">
@@ -61,6 +87,13 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
         <p>{drone.serialNumber}</p>
         <StateTag state={drone.stateLabel} />
       </div>
+
+      {drone.inactiveReason === 'REGISTRATION_EXPIRED' && (
+        <p className="note">
+          <b>Hết giấy phép: </b>
+          Giấy đăng ký đã hết hạn, drone đang tạm ngừng nhận đơn cho tới khi giấy mới được duyệt.
+        </p>
+      )}
 
       {drone.reviewNote && (
         <p className="note">
@@ -164,15 +197,87 @@ export function DroneDetail({ drone, today, backTo }: { drone: Drone; today: str
         </div>
       </section>
 
+      {drone.pendingRegistration?.state === 'SUBMITTED' && (
+        <section className="facts">
+          <h3>Giấy đăng ký gia hạn đang chờ duyệt</h3>
+          <dl>
+            <dt>Số đăng ký mới</dt>
+            <dd>{drone.pendingRegistration.registrationNo || '—'}</dd>
+            <dt>Hạn mới</dt>
+            <dd>
+              {drone.pendingRegistration.registrationExpiryDate
+                ? formatDate(drone.pendingRegistration.registrationExpiryDate)
+                : '—'}
+            </dd>
+          </dl>
+          <div className="documents">
+            <PrivateImage
+              storageKey={drone.pendingRegistration.registrationDocKey}
+              label="Giấy đăng ký mới"
+            />
+          </div>
+          <Decision
+            approveLabel="Duyệt giấy mới"
+            rejectLabel="Từ chối giấy mới"
+            onApprove={async () => {
+              await actions.reviewRegistration(drone.id, { decision: 'APPROVED' });
+              setDone(`Đã duyệt giấy đăng ký mới cho ${name}.`);
+            }}
+            onReject={async (reason) => {
+              await actions.reviewRegistration(drone.id, { decision: 'REJECTED', reason });
+              setDone(`Đã từ chối giấy đăng ký mới của ${name}.`);
+            }}
+          />
+        </section>
+      )}
+
+      {drone.stateLabel === 'SUBMITTED' && pendingCrops.length > 0 && (
+        <section className="facts">
+          <h3>Kiểm duyệt cây nhận phun trước khi duyệt drone</h3>
+          {pendingCrops.map((c) => {
+            const excluded = c.cropType in excludedCrops;
+            return (
+              <div key={c.cropType} style={{ marginBottom: 10 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={!excluded}
+                    onChange={() => toggleExcludedCrop(c.cropType)}
+                  />
+                  <span>
+                    <b>{CROP_LABEL[c.cropType]}</b> — {formatNumber(c.productivityHaPerHour)} ha/giờ
+                    {c.hoursPerHa != null ? ` (~${formatNumber(c.hoursPerHa, 2)} giờ/ha)` : ''}
+                  </span>
+                </label>
+                {excluded && (
+                  <input
+                    type="text"
+                    placeholder={`Nhập lý do không duyệt phun ${CROP_LABEL[c.cropType].toLowerCase()}...`}
+                    value={excludedCrops[c.cropType] ?? ''}
+                    onChange={(e) =>
+                      setExcludedCrops((prev) => ({ ...prev, [c.cropType]: e.target.value }))
+                    }
+                    style={{ marginTop: 6, width: '100%' }}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       {drone.stateLabel === 'SUBMITTED' && (
         <Decision
           sticky
           approveLabel="Duyệt drone"
           rejectLabel="Từ chối"
-          blockers={approvalBlockers(drone, today)}
+          blockers={[...approvalBlockers(drone, today), ...cropDecisionBlockers]}
           onApprove={async () => {
-            await actions.review(drone.id, { decision: 'APPROVED' });
-            setDone(drone.crops.length > 0 ? `Đã duyệt ${name} và các cây đang chờ.` : `Đã duyệt ${name}.`);
+            await actions.review(drone.id, {
+              decision: 'APPROVED',
+              ...(rejectedCropsPayload.length > 0 ? { rejectedCrops: rejectedCropsPayload } : {}),
+            });
+            setDone(drone.crops.length > 0 ? `Đã duyệt ${name} và các cây được chọn.` : `Đã duyệt ${name}.`);
           }}
           onReject={async (reason) => {
             await actions.review(drone.id, { decision: 'REJECTED', reason });
