@@ -18,6 +18,7 @@ import { HomePage } from './home/HomePage';
 import { OrderPage } from './orders/OrderPage';
 import { PartnerPage } from './partners/PartnerPage';
 import { SettingsPage } from './settings/SettingsPage';
+import { AccountPage } from './users/AccountPage';
 import { ProfilePage } from './users/ProfilePage';
 import { UserPage } from './users/UserPage';
 import { ZonePage } from './zones/ZonePage';
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/nguoi-dung/:userId?', element: <UserPage /> },
+      { path: '/nguoi-dung/tai-khoan/:accountId?', element: <AccountPage /> },
       { path: '/nguoi-dung/vuon/:gardenId?', element: <GardenPage /> },
       { path: '/nguoi-dung/thong-tin-ca-nhan/:userId?', element: <ProfilePage /> },
       {
