@@ -26,6 +26,8 @@ const MESSAGES: Record<string, string> = {
   CONCURRENT_UPDATE: 'Người khác vừa sửa hồ sơ này. Tải lại trang rồi thử lại.',
   DATA_CONFLICT: 'Dữ liệu bị trùng với một hồ sơ khác.',
   ADMIN_ACCOUNT_PROTECTED: 'Không khóa hoặc mở khóa được tài khoản quản lý.',
+  USER_NOT_FOUND: 'Tài khoản này không còn tồn tại.',
+  ACCOUNT_CHANGED: 'Tài khoản vừa được người khác thay đổi. Đã tải lại bản mới, hãy xem rồi chọn lại.',
   INVALID_REQUEST: 'Yêu cầu không hợp lệ.',
   VALIDATION_ERROR: 'Thông tin gửi lên chưa hợp lệ.',
   INTERNAL_ERROR: 'Máy chủ gặp lỗi. Thử lại sau ít phút.',
@@ -42,13 +44,11 @@ export function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Có lỗi ngoài dự kiến. Tải lại trang rồi thử lại.';
 }
 
-async function send(path: string, init: RequestInit): Promise<Response> {
-  const token = await accessToken();
+async function request(path: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(API_URL + path, {
       ...init,
-      headers: { ...init.headers, ...(token && { Authorization: `Bearer ${token}` }) },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
@@ -56,9 +56,24 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     throw toApiError(0, { code });
   }
   if (response.ok) return response;
-  const failure = toApiError(response.status, await response.json().catch(() => null));
-  if (response.status === 401) await endSession(failure.message);
-  throw failure;
+  throw toApiError(response.status, await response.json().catch(() => null));
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const token = await accessToken();
+  try {
+    return await request(path, { ...init, headers: { ...init.headers, ...(token && { Authorization: `Bearer ${token}` }) } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) await endSession(error.message);
+    throw error;
+  }
+}
+
+const jsonBody = (body: object) => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** Gọi API không cần đăng nhập (gửi mã, kiểm tra mã). */
+export function postPublic(path: string, body: object): Promise<Response> {
+  return request(path, { method: 'POST', ...jsonBody(body) });
 }
 
 export async function get<T>(path: string): Promise<T> {
@@ -68,8 +83,7 @@ export async function get<T>(path: string): Promise<T> {
 
 export async function write<T>(method: 'POST' | 'PATCH', path: string, body: object): Promise<T> {
   if (!LIVE) return (await import('./sample')).sampleRequest(method, path, body) as T;
-  const init = { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-  return (await send(path, init)).json() as Promise<T>;
+  return (await send(path, { method, ...jsonBody(body) })).json() as Promise<T>;
 }
 
 export async function del(path: string): Promise<void> {

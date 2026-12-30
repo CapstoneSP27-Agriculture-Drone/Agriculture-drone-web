@@ -18,6 +18,7 @@ export const REASON_MAX = 1000;
 
 export const STATUS_LABEL: Record<KycStatus, string> = {
   UNSUBMITTED: 'Chưa nộp',
+  RETRY_REQUIRED: 'Cần nộp lại',
   PENDING: 'Chờ duyệt',
   APPROVED: 'Đã duyệt',
   REJECTED: 'Từ chối',

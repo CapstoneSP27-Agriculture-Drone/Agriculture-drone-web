@@ -21,9 +21,9 @@ npm run dev
 
 1. Chép `.env.example` thành `.env.local`, điền `VITE_API_URL` (ví dụ `http://localhost:8080/api/v1`), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Dùng cùng dự án Supabase với backend và app mobile. Không điền service role key.
 2. Thêm địa chỉ web vào `CORS_ALLOWED_ORIGINS` của backend. `npm run dev` chạy ở `http://localhost:5173`.
-3. Chạy lại `npm run dev` rồi đăng nhập bằng số điện thoại hoặc email, nhận mã OTP.
+3. Chạy lại `npm run dev` rồi đăng nhập bằng email, nhận mã OTP qua email. Backend gửi và kiểm tra mã (`admin-login-web-api.md`), nên Supabase phải bật **Authentication → Sign In / Providers → Email** và mẫu email phải có `{{ .Token }}`.
 
-Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp vai trò này theo `BOOTSTRAP_ADMIN_PHONE`, nên tài khoản quản lý phải có đúng số điện thoại đó. Web không tạo tài khoản mới: tài khoản phải có sẵn trong Supabase (tạo ở trang quản trị Supabase hoặc đăng nhập app một lần).
+Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Tài khoản phải có sẵn với `role = ADMIN`, `status = ACTIVE` trong bảng `agri_drone.app_users`. Web không tạo tài khoản mới: tài khoản phải có sẵn trong Supabase (tạo ở trang quản trị Supabase hoặc đăng nhập app một lần).
 
 | Lệnh | Việc |
 | --- | --- |
@@ -37,6 +37,7 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 | --- | --- | --- |
 | Trang chủ | `/` | Nối backend cho người dùng, phi công, drone; phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
 | Quản lý người dùng | `/nguoi-dung` | Nối backend |
+| Quản lý tài khoản | `/nguoi-dung/tai-khoan` | Nối backend |
 | Quản lý vườn | `/nguoi-dung/vuon` | Xong giao diện, backend chưa có API |
 | Quản lý thông tin cá nhân | `/nguoi-dung/thong-tin-ca-nhan` | Nối backend, phần vườn và hợp đồng chỉ hiện ở chế độ dữ liệu mẫu |
 | Duyệt hồ sơ KYC | `/nguoi-dung/kyc` | Nối backend, không có dữ liệu mẫu |
@@ -59,6 +60,14 @@ Chỉ tài khoản có vai trò `ADMIN` ở backend vào được. Backend cấp
 - Danh sách theo trang, lọc theo tình trạng xác minh danh tính.
 - Xem giấy tờ tùy thân, duyệt hoặc từ chối kèm lý do. Ảnh nằm ở kho riêng tư, chỉ tải khi mở hồ sơ.
 - Khóa và mở khóa tài khoản, có hỏi lại. Không khóa được tài khoản quản lý.
+
+## Quản lý tài khoản
+
+- Danh sách theo trang, lọc theo vai trò và tình trạng, tìm theo tên, email, số điện thoại. Backend tìm và lọc.
+- Đổi vai trò: chỉ hiện các vai trò backend cho phép, nêu hệ quả trước khi xác nhận, lý do không bắt buộc. Không tự đổi vai trò của mình được.
+- Mỗi lần đổi gửi kèm `version`. Tài khoản đã đổi sau khi mở thì web tải lại và yêu cầu chọn lại.
+- Khóa và mở khóa. Tài khoản quản lý phải bỏ quyền `ADMIN` trước rồi mới khóa được.
+- API theo `admin-account-web-api.md`.
 
 ## Quản lý vườn
 
@@ -145,7 +154,7 @@ Luật lấy từ `FLOWS_SPEC.md` 0.8, mục 5 (`NoFlyZone`), 7.1 và 7.2. Spec 
 | `src/api/client.ts` | Nơi duy nhất gọi backend, đổi lỗi sang tiếng Việt |
 | `src/api/types.ts` | Kiểu dữ liệu đúng như backend trả về |
 | `src/api/sample.ts` | Dữ liệu mẫu trả về cùng dạng với backend |
-| `src/auth/` | Đăng nhập OTP qua Supabase, chặn người không phải quản lý |
+| `src/auth/` | Đăng nhập OTP qua backend, giữ phiên bằng Supabase, chặn người không phải quản lý |
 | `src/home/` | Trang chủ. Cách gom việc và lịch bay ở `model.ts`, có test |
 | `src/kyc/` | Duyệt hồ sơ KYC và hồ sơ đối tác, có test |
 | `src/users/`, `src/partners/` | Trang người dùng, thông tin cá nhân, phi công |

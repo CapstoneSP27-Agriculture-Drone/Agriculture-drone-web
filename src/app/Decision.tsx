@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
 import { errorText } from '../api/client';
 
 /** Chạy một thao tác ghi: khóa nút trong lúc chờ, báo lỗi tại chỗ nếu hỏng. */
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function run(action: () => Promise<void>): Promise<boolean> {
@@ -192,7 +192,7 @@ export function ConfirmAction({
   );
 }
 
-function ActionError({ text }: { text: string }) {
+export function ActionError({ text }: { text: string }) {
   return (
     <p role="alert" data-tone="bad" hidden={text === ''}>
       {text}

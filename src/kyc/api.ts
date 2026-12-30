@@ -1,8 +1,8 @@
 /** Kiểu dữ liệu và lời gọi API duyệt KYC và hồ sơ đối tác, theo kyc-web-api.md và partner-web-api.md của backend. */
 
-export type KycStatus = 'UNSUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type KycStatus = 'UNSUBMITTED' | 'RETRY_REQUIRED' | 'PENDING' | 'APPROVED' | 'REJECTED';
 export type UserRole = 'FARMER' | 'PARTNER' | 'PILOT' | 'ADMIN';
-export type KycFilter = Exclude<KycStatus, 'UNSUBMITTED'>;
+export type KycFilter = Exclude<KycStatus, 'UNSUBMITTED' | 'RETRY_REQUIRED'>;
 
 export interface PageResponse<T> {
   items: T[];
@@ -44,7 +44,7 @@ export type KycReviewRequest =
 export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type OperationalStatus = 'ACTIVE' | 'LOWER_PRIORITY' | 'SUSPENDED';
 export type PartnerType = 'INDIVIDUAL' | 'BUSINESS';
-export type PartnerKycStatus = 'UNSUBMITTED' | ReviewStatus;
+export type PartnerKycStatus = 'UNSUBMITTED' | 'RETRY_REQUIRED' | ReviewStatus;
 
 export interface PartnerSubmissionRow {
   partnerId: string;
