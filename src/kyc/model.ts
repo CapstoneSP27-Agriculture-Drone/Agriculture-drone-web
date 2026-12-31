@@ -1,3 +1,4 @@
+// Phiên bản 0.1 (31/12/2026): đổi tên giấy phép điều khiển, thêm mã lỗi duyệt giấy phép.
 import {
   ApiError,
   type KycFilter,
@@ -56,14 +57,24 @@ export const DRONE_STATUS_LABEL: Record<PartnerDrone['status'], string> = {
   RETIRED: 'Đã thôi dùng',
 };
 
+/** Giấy cần quyết định: giấy mới đang chờ duyệt, nếu không có thì giấy đang dùng. */
+export function paperToReview<T extends { reviewStatus: string }>(current: T | null, update: T | null): T | null {
+  return update?.reviewStatus === 'PENDING' ? update : current;
+}
+
 /** Các điều kiện backend sẽ từ chối, báo trước để người duyệt khỏi bấm rồi mới biết. */
 export function partnerBlockers(partner: PartnerSubmissionDetail): string[] {
   const blockers: string[] = [];
   if (partner.kycStatus !== 'APPROVED') blockers.push(ERROR_TEXT.KYC_NOT_APPROVED!);
-  if (!partner.license) blockers.push(ERROR_TEXT.PILOT_LICENSE_MISSING!);
-  else if (partner.license.expired) blockers.push(ERROR_TEXT.LICENSE_EXPIRED!);
+  const license = paperToReview(partner.license, partner.licenseUpdate);
+  if (!license) blockers.push(ERROR_TEXT.PILOT_LICENSE_MISSING!);
+  else if (license.expired) blockers.push(ERROR_TEXT.LICENSE_EXPIRED!);
   if (partner.baseLat === null || partner.baseLng === null) blockers.push(ERROR_TEXT.SERVICE_AREA_MISSING!);
   return blockers;
+}
+
+export function paperBlockers(paper: Pick<PartnerLicense, 'expired'>): string[] {
+  return paper.expired ? [ERROR_TEXT.LICENSE_EXPIRED!] : [];
 }
 
 export function droneBlockers(drone: Pick<PartnerDrone, 'expired'>): string[] {
@@ -138,8 +149,10 @@ const ERROR_TEXT: Record<string, string> = {
   PARTNER_NOT_FOUND: 'Không tìm thấy đối tác này.',
   DRONE_NOT_FOUND: 'Không tìm thấy drone này.',
   KYC_NOT_APPROVED: 'Cần duyệt hồ sơ KYC của người này trước.',
-  PILOT_LICENSE_MISSING: 'Chưa có giấy phép bay, chỉ có thể từ chối.',
-  LICENSE_EXPIRED: 'Giấy phép bay đã hết hạn, chỉ có thể từ chối.',
+  PILOT_LICENSE_MISSING: 'Chưa có giấy phép điều khiển, chỉ có thể từ chối.',
+  LICENSE_EXPIRED: 'Giấy phép đã hết hạn, chỉ có thể từ chối.',
+  LICENSE_CLASS_INSUFFICIENT: 'Phi công có drone từ 2 kg trở lên, vượt hạng của giấy phép này. Chỉ có thể từ chối.',
+  PROFILE_REVIEW_REQUIRED: 'Hồ sơ vừa quay về chờ duyệt. Đã tải lại, hãy duyệt cả hồ sơ.',
   SERVICE_AREA_MISSING: 'Thiếu tọa độ khu vực phục vụ, chỉ có thể từ chối.',
   REGISTRATION_EXPIRED: 'Giấy đăng ký drone đã hết hạn, chỉ có thể từ chối.',
   STORAGE_FAILED: 'Kho ảnh đang lỗi. Thử lại sau ít phút.',
@@ -170,6 +183,7 @@ export function reviewFailure(error: unknown): ReviewFailure {
     case 'SUBMISSION_ALREADY_REVIEWED':
     case 'SUBMISSION_CHANGED':
     case 'CONCURRENT_UPDATE':
+    case 'PROFILE_REVIEW_REQUIRED':
       return 'reload';
     case 'USER_NOT_FOUND':
     case 'KYC_NOT_SUBMITTED':
@@ -179,6 +193,7 @@ export function reviewFailure(error: unknown): ReviewFailure {
     case 'KYC_NOT_APPROVED':
     case 'PILOT_LICENSE_MISSING':
     case 'LICENSE_EXPIRED':
+    case 'LICENSE_CLASS_INSUFFICIENT':
     case 'SERVICE_AREA_MISSING':
     case 'REGISTRATION_EXPIRED':
       return 'block';

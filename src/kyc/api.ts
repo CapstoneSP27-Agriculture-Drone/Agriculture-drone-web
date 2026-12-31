@@ -1,3 +1,4 @@
+// Phiên bản 0.1 (31/12/2026): thêm giấy phép mới, giấy phép bay và API duyệt riêng.
 /** Kiểu dữ liệu và lời gọi API duyệt KYC và hồ sơ đối tác, theo kyc-web-api.md và partner-web-api.md của backend. */
 
 export type KycStatus = 'UNSUBMITTED' | 'RETRY_REQUIRED' | 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -58,6 +59,8 @@ export interface PartnerSubmissionRow {
   operationalStatus: OperationalStatus;
   droneCount: number;
   pendingDroneCount: number;
+  /** Có giấy phép điều khiển hoặc giấy phép bay chờ duyệt. */
+  hasPendingPaper: boolean;
   updatedAt: string;
   reviewedAt: string | null;
 }
@@ -76,6 +79,9 @@ export interface PartnerLicense {
   expired: boolean;
   daysUntilExpiry: number;
 }
+
+/** Giấy phép bay, không bắt buộc. */
+export type PartnerFlightPermit = Omit<PartnerLicense, 'licenseClass' | 'issuingAuthority' | 'issuedDate'>;
 
 export interface PartnerDrone {
   id: string;
@@ -111,6 +117,8 @@ export interface PartnerSubmissionDetail {
   contactPhone: string;
   email: string | null;
   dateOfBirth: string | null;
+  /** false: ngày sinh không lấy từ CCCD, phải so với ảnh CCCD. */
+  dateOfBirthFromIdCard: boolean;
   province: string | null;
   addressText: string | null;
   baseLat: number | null;
@@ -126,7 +134,12 @@ export interface PartnerSubmissionDetail {
   reviewedAt: string | null;
   updatedAt: string;
   version: number;
+  /** Giấy phép điều khiển đang dùng. */
   license: PartnerLicense | null;
+  flightPermit: PartnerFlightPermit | null;
+  /** Giấy mới gửi thay giấy đang dùng: PENDING hoặc REJECTED. */
+  licenseUpdate: PartnerLicense | null;
+  flightPermitUpdate: PartnerFlightPermit | null;
   drones: { version: number; info: PartnerDrone }[];
 }
 
@@ -145,8 +158,10 @@ export interface KycApi {
   review: (userId: string, body: KycReviewRequest) => Promise<KycSubmissionDetail>;
   partners: (params: KycListParams) => Promise<PageResponse<PartnerSubmissionRow>>;
   partner: (partnerId: string) => Promise<PartnerSubmissionDetail>;
-  /** `version` là của hồ sơ. Duyệt hồ sơ duyệt luôn giấy phép bay, không duyệt drone. */
+  /** `version` là của hồ sơ. Duyệt hồ sơ duyệt luôn các giấy phép đang chờ, không duyệt drone. */
   reviewPartner: (partnerId: string, body: KycReviewRequest) => Promise<PartnerSubmissionDetail>;
+  /** Duyệt riêng giấy phép mới của hồ sơ đã duyệt. `version` là của hồ sơ. */
+  reviewDocument: (partnerId: string, documentId: string, body: KycReviewRequest) => Promise<PartnerSubmissionDetail>;
   /** `version` là của chính drone đó, không phải của hồ sơ. */
   reviewDrone: (partnerId: string, droneId: string, body: KycReviewRequest) => Promise<PartnerSubmissionDetail>;
 }
@@ -224,6 +239,8 @@ export function createKycApi(baseUrl: string, auth: KycAuth): KycApi {
     partners: (params) => request(`/admin/partner-submissions?${listQuery(params)}`),
     partner: (partnerId) => request(partner(partnerId)),
     reviewPartner: (partnerId, body) => request(`${partner(partnerId)}/review`, body),
+    reviewDocument: (partnerId, documentId, body) =>
+      request(`${partner(partnerId)}/documents/${encodeURIComponent(documentId)}/review`, body),
     reviewDrone: (partnerId, droneId, body) =>
       request(`${partner(partnerId)}/drones/${encodeURIComponent(droneId)}/review`, body),
   };

@@ -93,7 +93,7 @@ describe('luật hiển thị', () => {
 });
 
 describe('hồ sơ đối tác', () => {
-  const good = { kycStatus: 'APPROVED', license: { expired: false }, baseLat: 10, baseLng: 105 } as PartnerSubmissionDetail;
+  const good = { kycStatus: 'APPROVED', license: { expired: false }, licenseUpdate: null, baseLat: 10, baseLng: 105 } as PartnerSubmissionDetail;
 
   it('duyệt drone gửi đúng đường dẫn và version của drone', async () => {
     const { api, fetchMock } = setup([json(200, {})]);
@@ -101,6 +101,24 @@ describe('hồ sơ đối tác', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe('http://localhost:8080/api/v1/admin/partner-submissions/p1/drones/d1/review');
     expect(init?.body).toBe('{"decision":"APPROVED","version":0}');
+  });
+
+  it('duyệt riêng giấy phép mới gửi đúng đường dẫn và version của hồ sơ', async () => {
+    const { api, fetchMock } = setup([json(200, {})]);
+    await api.reviewDocument('p1', 'g1', { decision: 'APPROVED', version: 4 });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('http://localhost:8080/api/v1/admin/partner-submissions/p1/documents/g1/review');
+    expect(init?.body).toBe('{"decision":"APPROVED","version":4}');
+  });
+
+  it('xét giấy mới đang chờ, không xét giấy mới đã bị từ chối', () => {
+    const expired = { ...good.license!, expired: true };
+    const update = (reviewStatus: 'PENDING' | 'REJECTED') =>
+      ({ ...good, license: expired, licenseUpdate: { ...good.license!, reviewStatus } }) as PartnerSubmissionDetail;
+    expect(partnerBlockers(update('PENDING'))).toEqual([]);
+    expect(partnerBlockers(update('REJECTED'))).toHaveLength(1);
+    expect(reviewFailure(new ApiError(409, 'PROFILE_REVIEW_REQUIRED'))).toBe('reload');
+    expect(reviewFailure(new ApiError(409, 'LICENSE_CLASS_INSUFFICIENT'))).toBe('block');
   });
 
   it('báo trước các điều kiện backend sẽ từ chối', () => {

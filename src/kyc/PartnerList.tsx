@@ -1,3 +1,4 @@
+// Phiên bản 0.1 (31/12/2026): báo có giấy phép chờ duyệt.
 import { Link, useSearchParams } from 'react-router';
 
 import { formatDateTime, PARTNER_PATH, PARTNER_TYPE_LABEL } from './model';
@@ -29,6 +30,9 @@ export function PartnerList(state: ListState) {
             <StatusTag status={row.verificationStatus} />
             {row.verificationStatus === 'APPROVED' && row.pendingDroneCount > 0 && (
               <small data-tone="warn">Có drone chờ duyệt</small>
+            )}
+            {row.verificationStatus === 'APPROVED' && row.hasPendingPaper && (
+              <small data-tone="warn">Có giấy phép chờ duyệt</small>
             )}
           </td>
           <td data-label="Drone chờ duyệt">

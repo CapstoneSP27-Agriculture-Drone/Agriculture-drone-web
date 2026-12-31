@@ -1,3 +1,4 @@
+/* Phiên bản 0.1 (31/12/2026): đặt giấy cũ và giấy mới cạnh nhau. */
 /* Riêng cho phần duyệt KYC. Mọi luật nằm dưới .kyc hoặc .kyc-* để không ảnh hưởng module khác. */
 
 .kyc {
@@ -314,6 +315,27 @@ button.kyc-frame:hover {
   gap: 18px;
 }
 
+/* Giấy đang dùng và giấy mới đặt cạnh nhau; trong mỗi cột, ảnh nằm trên thông tin. */
+.kyc-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.kyc-compare > article {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.kyc-compare h3 {
+  font: 600 1rem/1.4 var(--body);
+}
+
+.kyc-compare .kyc-pair {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .kyc-facts {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -573,6 +595,7 @@ button.kyc-frame:hover {
 
 @media (max-width: 599px) {
   .kyc-list tbody tr,
+  .kyc-compare,
   .kyc-pair,
   .kyc-photo-grid {
     grid-template-columns: minmax(0, 1fr);

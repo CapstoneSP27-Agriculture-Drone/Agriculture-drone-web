@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { formatDate, formatNumber } from '../drones/model';
-import type { PartnerDrone, PartnerLicense, PartnerSubmissionDetail } from './api';
+import type { PartnerDrone, PartnerFlightPermit, PartnerLicense, PartnerSubmissionDetail } from './api';
 import { DetailLoading, type ListUrl } from './DetailLoading';
 import { ReviewResult } from './KycDetail';
 import { KycPhoto, PublicPhoto } from './KycPhoto';
@@ -15,6 +15,8 @@ import {
   LICENSE_CLASS_LABEL,
   OPERATIONAL_LABEL,
   PARTNER_TYPE_LABEL,
+  paperBlockers,
+  paperToReview,
   partnerBlockers,
   STATUS_LABEL,
 } from './model';
@@ -25,6 +27,7 @@ import { useLoad } from './useLoad';
 
 const PartnerMap = lazy(() => import('./PartnerMap'));
 
+/** Phiên bản 0.1 (31/12/2026) · M_Đăng kí phi công v0.10: hiện đủ hai loại giấy phép, duyệt riêng giấy mới. */
 export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listUrl: ListUrl }) {
   const navigate = useNavigate();
   const load = useCallback(() => kycApi.partner(partnerId), [partnerId]);
@@ -49,8 +52,30 @@ export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listU
   };
   const leave = (problem: string) => void navigate(listUrl, { state: { problem } });
 
-  const { license } = partner;
+  const license = paperToReview(partner.license, partner.licenseUpdate);
   const profile = `hồ sơ của ${partner.displayName}`;
+
+  // Hồ sơ đang chờ thì giấy phép được duyệt cùng hồ sơ; hồ sơ đã duyệt thì duyệt riêng từng giấy.
+  const reviewPaper = (paper: Paper, name: string, replaces: boolean) =>
+    partner.verificationStatus === 'APPROVED' &&
+    paper.reviewStatus === 'PENDING' && (
+      <ReviewBox
+        key={`${paper.documentId}-${partner.version}`}
+        subject={`${name} số ${paper.documentNo ?? 'chưa có'}`}
+        approveNote={
+          replaces
+            ? 'Giấy mới sẽ thay giấy đang dùng ngay. Phi công sẽ nhận thông báo.'
+            : 'Phi công sẽ nhận thông báo.'
+        }
+        checks={paperChecks(paper, partner.fullName)}
+        blockers={paperBlockers(paper)}
+        version={partner.version}
+        submit={(body) => kycApi.reviewDocument(partner.partnerId, paper.documentId, body)}
+        onDone={finish(`${name} số ${paper.documentNo ?? 'chưa có'}`)}
+        onStale={stale}
+        onLeave={leave}
+      />
+    );
 
   return (
     <div className="kyc-detail" key={attempt}>
@@ -73,8 +98,21 @@ export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listU
         )}
 
         <section className="kyc-block">
+          <h2>Giấy phép điều khiển</h2>
+          {partner.license ? (
+            <Papers name="giấy phép điều khiển" current={partner.license} update={partner.licenseUpdate} review={reviewPaper} />
+          ) : (
+            <p data-tone="bad">Phi công chưa nộp giấy phép điều khiển.</p>
+          )}
+        </section>
+
+        <section className="kyc-block">
           <h2>Giấy phép bay</h2>
-          {license ? <License license={license} /> : <p data-tone="bad">Đối tác chưa nộp giấy phép bay.</p>}
+          {partner.flightPermit ? (
+            <Papers name="giấy phép bay" current={partner.flightPermit} update={partner.flightPermitUpdate} review={reviewPaper} />
+          ) : (
+            <p className="quiet">Phi công chưa nộp. Giấy này không bắt buộc.</p>
+          )}
         </section>
 
         <section className="kyc-block">
@@ -130,7 +168,12 @@ export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listU
             <dt>Loại</dt>
             <dd>{PARTNER_TYPE_LABEL[partner.partnerType]}</dd>
             <dt>Ngày sinh</dt>
-            <dd>{partner.dateOfBirth ? formatDate(partner.dateOfBirth) : 'Chưa có'}</dd>
+            <dd>
+              {partner.dateOfBirth ? formatDate(partner.dateOfBirth) : 'Chưa có'}
+              {partner.dateOfBirth && !partner.dateOfBirthFromIdCard && (
+                <small data-tone="warn">Không lấy từ CCCD, hãy so với ảnh CCCD</small>
+              )}
+            </dd>
             <dt>Điện thoại</dt>
             <dd>{partner.contactPhone}</dd>
             <dt>Email</dt>
@@ -159,26 +202,13 @@ export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listU
             key={partner.version}
             sticky
             subject={profile}
-            approveNote="Giấy phép bay được duyệt cùng hồ sơ. Các drone phải duyệt riêng từng chiếc."
+            approveNote="Giấy phép điều khiển và giấy phép bay đang chờ được duyệt cùng hồ sơ. Các drone phải duyệt riêng từng chiếc."
             warning={
               partner.operationalStatus === 'SUSPENDED'
                 ? 'Đối tác đang bị tạm ngưng. Duyệt hồ sơ sẽ mở lại hoạt động.'
                 : undefined
             }
-            checks={
-              license
-                ? [
-                    { id: 'photo', label: 'Ảnh giấy phép rõ' },
-                    { id: 'name', label: 'Tên khớp', value: partner.fullName ?? 'Chưa có' },
-                    { id: 'number', label: 'Số giấy phép khớp', value: license.documentNo ?? 'Chưa có' },
-                    {
-                      id: 'expiry',
-                      label: 'Giấy phép còn hạn',
-                      value: license.expiryDate ? formatDate(license.expiryDate) : 'Không ghi ngày hết hạn',
-                    },
-                  ]
-                : []
-            }
+            checks={license ? paperChecks(license, partner.fullName) : []}
             blockers={partnerBlockers(partner)}
             version={partner.version}
             submit={(body) => kycApi.reviewPartner(partner.partnerId, body)}
@@ -194,27 +224,76 @@ export function PartnerDetail({ partnerId, listUrl }: { partnerId: string; listU
   );
 }
 
-function License({ license }: { license: PartnerLicense }) {
+type Paper = PartnerLicense | PartnerFlightPermit;
+
+function paperChecks(paper: Paper, fullName: string | null) {
+  return [
+    { id: 'photo', label: 'Ảnh giấy phép rõ' },
+    { id: 'name', label: 'Tên khớp', value: fullName ?? 'Chưa có' },
+    { id: 'number', label: 'Số giấy phép khớp', value: paper.documentNo ?? 'Chưa có' },
+    {
+      id: 'expiry',
+      label: 'Giấy phép còn hạn',
+      value: paper.expiryDate ? formatDate(paper.expiryDate) : 'Không ghi ngày hết hạn',
+    },
+  ];
+}
+
+/** Một loại giấy: giấy đang dùng, và giấy mới đặt cạnh khi phi công gửi giấy thay thế. */
+function Papers({ name, current, update, review }: {
+  name: string;
+  current: Paper;
+  update: Paper | null;
+  review: (paper: Paper, name: string, replaces: boolean) => ReactNode;
+}) {
+  if (!update) {
+    return (
+      <>
+        <PaperFacts name={name} paper={current} />
+        {review(current, name, false)}
+      </>
+    );
+  }
+  return (
+    <div className="kyc-compare">
+      <article>
+        <h3>Giấy đang dùng</h3>
+        <PaperFacts name={name} paper={current} />
+      </article>
+      <article>
+        <h3>Giấy mới gửi</h3>
+        <PaperFacts name={name} paper={update} />
+        {review(update, `${name} mới`, true)}
+      </article>
+    </div>
+  );
+}
+
+function PaperFacts({ name, paper }: { name: string; paper: Paper }) {
   return (
     <div className="kyc-pair">
-      <KycPhoto label="Ảnh giấy phép" photoKey={license.storageKey} />
+      <KycPhoto label={`Ảnh ${name}`} photoKey={paper.storageKey} />
       <dl className="kyc-facts">
         <dt>Số giấy phép</dt>
-        <dd>{license.documentNo ?? 'Chưa có'}</dd>
-        <dt>Hạng</dt>
-        <dd>{license.licenseClass ? LICENSE_CLASS_LABEL[license.licenseClass] : 'Chưa có'}</dd>
-        <dt>Nơi cấp</dt>
-        <dd>{license.issuingAuthority ?? 'Chưa có'}</dd>
-        <dt>Ngày cấp</dt>
-        <dd>{license.issuedDate ? formatDate(license.issuedDate) : 'Chưa có'}</dd>
+        <dd>{paper.documentNo ?? 'Chưa có'}</dd>
+        {'licenseClass' in paper && (
+          <>
+            <dt>Hạng</dt>
+            <dd>{paper.licenseClass ? LICENSE_CLASS_LABEL[paper.licenseClass] : 'Chưa có'}</dd>
+            <dt>Nơi cấp</dt>
+            <dd>{paper.issuingAuthority ?? 'Chưa có'}</dd>
+            <dt>Ngày cấp</dt>
+            <dd>{paper.issuedDate ? formatDate(paper.issuedDate) : 'Chưa có'}</dd>
+          </>
+        )}
         <dt>Ngày hết hạn</dt>
         <dd>
-          <Expiry date={license.expiryDate} doc={license} />
+          <Expiry date={paper.expiryDate} doc={paper} />
         </dd>
         <dt>Kết quả duyệt</dt>
         <dd>
-          {license.reviewStatus === 'EXPIRED' ? 'Đã hết hạn' : STATUS_LABEL[license.reviewStatus]}
-          {license.reviewNote && <small>{license.reviewNote}</small>}
+          {paper.reviewStatus === 'EXPIRED' ? 'Đã hết hạn' : STATUS_LABEL[paper.reviewStatus]}
+          {paper.reviewNote && <small>{paper.reviewNote}</small>}
         </dd>
       </dl>
     </div>
