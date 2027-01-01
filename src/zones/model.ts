@@ -10,6 +10,7 @@ export type LatLng = [number, number];
 export interface NoFlyZone {
   id: string;
   name: string;
+  description?: string | null;
   /** Đa giác, không lặp lại đỉnh đầu ở cuối. */
   ring: LatLng[];
   validFrom: string;

@@ -101,18 +101,22 @@ function toWebGarden(dto: BackendGarden): Garden | null {
 }
 
 const gardens = memoryStore<Garden[]>(LIVE ? [] : SAMPLE_GARDENS);
+const gardensError = memoryStore<string | null>(null);
 let loadingPromise: Promise<void> | null = null;
-let loadedOnce = !LIVE;
+
+export const useGardensError = gardensError.use;
 
 export async function refreshGardens(): Promise<void> {
   if (!LIVE) return;
   if (loadingPromise) return loadingPromise;
   loadingPromise = (async () => {
     try {
+      gardensError.set(null);
       const list = await getAll<BackendGarden>('/admin/gardens');
       const mapped = list.map(toWebGarden).filter((g): g is Garden => g !== null);
       gardens.set(mapped);
-      loadedOnce = true;
+    } catch (err) {
+      gardensError.set(err instanceof Error ? err.message : 'Không tải được danh sách vườn.');
     } finally {
       loadingPromise = null;
     }
@@ -123,7 +127,7 @@ export async function refreshGardens(): Promise<void> {
 export function useGardens(): Garden[] {
   const items = gardens.use();
   useEffect(() => {
-    if (LIVE && !loadedOnce) {
+    if (LIVE) {
       void refreshGardens();
     }
   }, []);

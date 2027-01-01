@@ -53,6 +53,7 @@ function toWebZone(dto: BackendNoFlyZone): NoFlyZone {
   return {
     id: dto.id,
     name: dto.name,
+    description: dto.description ?? null,
     ring: parseRingFromGeoJson(dto.geometryGeoJson),
     validFrom: dto.validFrom ?? '2026-01-01',
     validTo: dto.validTo ?? null,
@@ -60,17 +61,21 @@ function toWebZone(dto: BackendNoFlyZone): NoFlyZone {
 }
 
 const zones = memoryStore<NoFlyZone[]>(LIVE ? [] : SAMPLE_ZONES);
-let loadedOnce = !LIVE;
+const zonesError = memoryStore<string | null>(null);
 let loadingPromise: Promise<void> | null = null;
+
+export const useZonesError = zonesError.use;
 
 export async function refreshZones(): Promise<void> {
   if (!LIVE) return;
   if (loadingPromise) return loadingPromise;
   loadingPromise = (async () => {
     try {
+      zonesError.set(null);
       const list = await get<BackendNoFlyZone[]>('/admin/no-fly-zones');
       zones.set(list.filter((z) => z.active).map(toWebZone));
-      loadedOnce = true;
+    } catch (err) {
+      zonesError.set(err instanceof Error ? err.message : 'Không tải được danh sách vùng cấm bay.');
     } finally {
       loadingPromise = null;
     }
@@ -81,24 +86,25 @@ export async function refreshZones(): Promise<void> {
 export function useZones(): NoFlyZone[] {
   const items = zones.use();
   useEffect(() => {
-    if (LIVE && !loadedOnce) {
+    if (LIVE) {
       void refreshZones();
     }
   }, []);
   return items;
 }
 
-/** Thêm mới, hoặc thay vùng đã có cùng id. */
+/** Thêm mới, hoặc thay vùng đã có cùng id (giữ nguyên description khi sửa). */
 export async function saveZone(zone: NoFlyZone) {
   const all = zones.get();
-  const exists = all.some((z) => z.id === zone.id);
+  const existing = all.find((z) => z.id === zone.id);
+  const exists = Boolean(existing);
   if (!LIVE) {
-    zones.set(exists ? all.map((z) => (z.id === zone.id ? zone : z)) : [...all, zone]);
+    zones.set(exists ? all.map((z) => (z.id === zone.id ? { ...existing, ...zone } : z)) : [...all, zone]);
     return;
   }
   const payload = {
     name: zone.name,
-    description: null,
+    description: zone.description !== undefined ? zone.description : (existing?.description ?? null),
     geometryGeoJson: ringToGeoJson(zone.ring),
     validFrom: zone.validFrom || null,
     validTo: zone.validTo || null,
