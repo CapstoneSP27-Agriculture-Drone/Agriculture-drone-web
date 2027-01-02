@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 
 import { createBaseMap, label } from '../zones/baseMap';
-import { contains, zoneState, type NoFlyZone } from '../zones/model';
+import { zoneState, type NoFlyZone } from '../zones/model';
 import type { Garden } from './model';
 
 export default function GardenMap({ garden, zones, today }: { garden: Garden; zones: NoFlyZone[]; today: string }) {
@@ -17,10 +17,9 @@ export default function GardenMap({ garden, zones, today }: { garden: Garden; zo
     }
     L.polygon(garden.ring, { className: 'map-plot', interactive: false, smoothFactor: 0 }).addTo(map);
     garden.photos.forEach((photo, i) => {
-      const inside = contains(garden.ring, photo.at);
-      const name = `Ảnh ${i + 1}, ${inside ? 'trong ranh' : 'ngoài ranh'}`;
+      const name = `Ảnh ${i + 1}, ${photo.inside ? 'trong ranh' : 'ngoài ranh'}`;
       L.marker(photo.at, {
-        icon: L.divIcon({ className: `map-photo${inside ? '' : ' map-photo-out'}`, html: label(String(i + 1)), iconSize: [24, 24] }),
+        icon: L.divIcon({ className: `map-photo${photo.inside ? '' : ' map-photo-out'}`, html: label(String(i + 1)), iconSize: [24, 24] }),
         alt: name,
         keyboard: false,
       })

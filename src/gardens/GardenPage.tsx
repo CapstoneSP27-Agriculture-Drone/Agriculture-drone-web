@@ -2,16 +2,17 @@ import { CircleCheck, CircleX, Clock3 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
+import { errorText } from '../api/client';
 import { LIVE } from '../api/config';
-import { FilterPills, NoRows, SampleNote, SearchBox, SelectBox, useListParams } from '../app/list';
-import { Tag } from '../app/parts';
-import { CROP_LABEL, formatDate, formatNumber, todayInVietnam, type CropType } from '../drones/model';
+import { FilterPills, NoRows, SearchBox, SelectBox, useListParams } from '../app/list';
+import { LoadState, Tag } from '../app/parts';
+import { CROP_LABEL, formatDate, formatNumber, todayInVietnam } from '../drones/model';
 import { useOrders } from '../orders/store';
 import { useSettings } from '../settings/store';
 import { useZones } from '../zones/store';
 import { GardenDetail } from './GardenDetail';
-import { areaGapText, GARDEN_STATE_LABEL, isAreaOff, matchesGarden, queryGardens, type GardenFilter, type GardenState } from './model';
-import { useGardens } from './store';
+import { areaGapText, GARDEN_STATE_LABEL, isAreaOff, matchesGarden, queryGardens, type CropFilter, type GardenFilter, type GardenState } from './model';
+import { reloadGardens, useGardenLoad, useGardens } from './store';
 
 const FILTERS: { value: GardenFilter; label: string }[] = [
   { value: 'ALL', label: 'Tất cả' },
@@ -21,11 +22,12 @@ const FILTERS: { value: GardenFilter; label: string }[] = [
   { value: 'AREA_OFF', label: 'Lệch diện tích' },
 ];
 
-const CROPS: { value: CropType | 'ALL'; label: string }[] = [
+const CROPS: { value: CropFilter; label: string }[] = [
   { value: 'ALL', label: 'Mọi loại' },
   { value: 'RICE', label: CROP_LABEL.RICE },
   { value: 'DURIAN', label: CROP_LABEL.DURIAN },
   { value: 'MANGO', label: CROP_LABEL.MANGO },
+  { value: 'OTHER', label: 'Cây khác' },
 ];
 
 const STATE_TAG = {
@@ -44,6 +46,7 @@ export function GardenTag({ state }: { state: GardenState }) {
 
 export function GardenPage() {
   const gardens = useGardens();
+  const { loaded, loading, error } = useGardenLoad();
   const zones = useZones();
   const orders = useOrders();
   const { params: rules } = useSettings();
@@ -56,7 +59,9 @@ export function GardenPage() {
   const rows = queryGardens(gardens, { filter, crop, text: list.text }, rules);
 
   // Màn hình rộng luôn có sẵn một vườn ở khung chi tiết; duyệt xong khung này không nhảy sang vườn khác.
-  const [firstId] = useState(() => rows[0]?.id);
+  const [firstId, setFirstId] = useState(rows[0]?.id);
+  // Lần đầu mở trang danh sách còn đang tải, có rồi mới chọn.
+  if (firstId === undefined && rows[0]) setFirstId(rows[0].id);
   const selected = gardens.find((g) => g.id === (gardenId ?? firstId));
 
   return (
@@ -65,9 +70,8 @@ export function GardenPage() {
       <section className="panel fleet" aria-labelledby="gardens-title">
         <h1 id="gardens-title">
           <i>Khách đã gửi</i>
-          <b>{gardens.length} vườn</b>
+          <b>{loaded ? `${gardens.length} vườn` : 'Vườn'}</b>
         </h1>
-        <SampleNote live={LIVE} />
         <FilterPills
           label="Lọc theo tình trạng duyệt"
           options={FILTERS.map((f) => ({ ...f, count: gardens.filter((g) => matchesGarden(g, f.value, rules)).length }))}
@@ -77,12 +81,24 @@ export function GardenPage() {
         <div className="tools">
           <SearchBox label="Tìm vườn" hint="Tên vườn, khách, điện thoại hoặc nơi" value={list.text} onChange={(v) => list.set('tim', v)} />
           <SelectBox label="Cây" options={CROPS} value={crop} onPick={(value) => list.set('cay', value, 'ALL')} />
+          {LIVE && (
+            <button type="button" className="button button-quiet" disabled={loading} onClick={reloadGardens}>
+              {loading ? 'Đang tải' : 'Tải lại'}
+            </button>
+          )}
         </div>
+        {loaded && error !== null && (
+          <p className="note" data-tone="warn" role="alert">
+            Chưa tải được danh sách mới, đang hiện dữ liệu cũ. {errorText(error)}
+          </p>
+        )}
 
         <p className="sr-only" role="status">
-          Đang hiện {rows.length} vườn
+          {loaded && `Đang hiện ${rows.length} vườn`}
         </p>
-        {rows.length === 0 ? (
+        {!loaded ? (
+          <LoadState what="danh sách vườn" error={error} retry={reloadGardens} />
+        ) : rows.length === 0 ? (
           <NoRows onClear={list.clear}>Không có vườn nào khớp với bộ lọc này.</NoRows>
         ) : (
           <table>
@@ -115,7 +131,7 @@ export function GardenPage() {
                     <small>{g.ownerPhone}</small>
                   </td>
                   <td>
-                    {CROP_LABEL[g.cropType]}, {formatNumber(g.areaHa)} ha
+                    {g.cropName}, {formatNumber(g.areaHa)} ha
                     {isAreaOff(g, rules) && <small data-tone="warn">{areaGapText(g)}</small>}
                   </td>
                   <td>
@@ -138,9 +154,13 @@ export function GardenPage() {
           today={today}
           backTo={{ pathname: '/nguoi-dung/vuon', search: list.search }}
         />
+      ) : !loaded || (gardenId ?? firstId) === undefined ? (
+        <section className="panel detail detail-missing">
+          <p>{loaded ? 'Chưa có vườn nào để xem.' : 'Chi tiết vườn hiện ở đây khi tải xong danh sách.'}</p>
+        </section>
       ) : (
         <section className="panel detail detail-missing">
-          <p>Không tìm thấy vườn này.</p>
+          <p>Không tìm thấy vườn này. Có thể khách đã rút về để sửa.</p>
           <Link to="/nguoi-dung/vuon" className="button button-quiet">
             Về danh sách vườn
           </Link>

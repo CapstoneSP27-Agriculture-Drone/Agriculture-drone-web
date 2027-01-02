@@ -1,6 +1,6 @@
 /** DỮ LIỆU MẪU: vườn, ranh, ảnh và người đều là bịa. */
 import { LIVE } from '../api/config';
-import type { CropType } from '../drones/model';
+import { CROP_LABEL, type CropType } from '../drones/model';
 import { CUSTOMERS } from '../users/customers';
 import type { LatLng } from '../zones/model';
 import type { Garden, GardenState } from './model';
@@ -45,9 +45,12 @@ function garden(n: number, name: string, owner: keyof typeof CUSTOMERS, cropType
     owner: customer.name,
     ownerPhone: customer.phone,
     cropType,
+    cropName: CROP_LABEL[cropType],
     areaHa,
     declaredAreaHa: extra.declared ?? areaHa,
     difficultTerrain: extra.hard ?? false,
+    obstacles: extra.hard ? ['POWER_LINE', 'TREE'] : [],
+    obstacleNote: null,
     address,
     ring,
     state: extra.state ?? 'APPROVED',
@@ -62,6 +65,7 @@ function garden(n: number, name: string, owner: keyof typeof CUSTOMERS, cropType
         // Chạy với backend thì không có ảnh mẫu để tải.
         fileKey: LIVE ? null : 'mau',
         at: [at[0] + (corner[0] - at[0]) * reach, at[1] + (corner[1] - at[1]) * reach],
+        inside: i < inside,
         takenAt: new Date(sent - (inside + outside - i) * 240_000).toISOString(),
       };
     }),

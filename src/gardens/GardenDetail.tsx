@@ -3,14 +3,14 @@ import { Link } from 'react-router';
 
 import { Decision } from '../app/Decision';
 import { PrivateImage } from '../app/parts';
-import { CROP_LABEL, formatDate, formatDateTime, formatNumber } from '../drones/model';
+import { formatDate, formatDateTime, formatNumber } from '../drones/model';
 import { ORDER_STATE_LABEL, type Order } from '../orders/model';
 import { useSettings } from '../settings/store';
 import { BackLink } from '../users/UserDetail';
-import { contains, isActiveOn, type NoFlyZone } from '../zones/model';
+import { isActiveOn, type NoFlyZone } from '../zones/model';
 import { GardenTag } from './GardenPage';
-import { areaGapText, gardenBlockers, isAreaOff, photosInside, zonesOver, type Garden } from './model';
-import { reviewGarden } from './store';
+import { areaGapText, gardenBlockers, isAreaOff, obstacleText, photosInside, terrainText, zonesOver, type Garden } from './model';
+import { isNoLongerPending, refreshGardens, reviewGarden, type GardenReview } from './store';
 
 const GardenMap = lazy(() => import('./GardenMap'));
 
@@ -25,8 +25,23 @@ interface Props {
 export function GardenDetail({ garden, zones, orders, today, backTo }: Props) {
   const { params } = useSettings();
   const [done, setDone] = useState('');
+  // null: quản lý chưa chọn khác, theo lời khách khai.
+  const [pickedTerrain, setPickedTerrain] = useState<boolean | null>(null);
+  const difficult = pickedTerrain ?? garden.difficultTerrain;
+  const terrainFixed = difficult !== garden.difficultTerrain;
   const touching = useMemo(() => zonesOver(garden, zones, today), [garden, zones, today]);
   const upcoming = touching.filter((z) => !isActiveOn(z, today));
+
+  async function review(decision: GardenReview, success: string) {
+    try {
+      await reviewGarden(garden.id, decision);
+      setDone(success);
+    } catch (error) {
+      if (!isNoLongerPending(error)) throw error;
+      await refreshGardens();
+      setDone(`${garden.name} không còn chờ duyệt. Đã tải lại thông tin mới nhất.`);
+    }
+  }
 
   return (
     <section className="panel detail" aria-labelledby="detail-title">
@@ -83,9 +98,11 @@ export function GardenDetail({ garden, zones, orders, today, backTo }: Props) {
             <small>{garden.ownerPhone}</small>
           </dd>
           <dt>Loại cây</dt>
-          <dd>{CROP_LABEL[garden.cropType]}</dd>
-          <dt>Địa hình</dt>
+          <dd>{garden.cropName}</dd>
+          <dt>{garden.state === 'PENDING_REVIEW' ? 'Địa hình khách khai' : 'Địa hình'}</dt>
           <dd>{garden.difficultTerrain ? 'Khó, có phụ phí' : 'Bình thường'}</dd>
+          <dt>Vật cản khách khai</dt>
+          <dd className="wrap-any">{obstacleText(garden)}</dd>
           <dt>Gửi duyệt</dt>
           <dd>{formatDateTime(garden.submittedAt)}</dd>
         </dl>
@@ -100,7 +117,7 @@ export function GardenDetail({ garden, zones, orders, today, backTo }: Props) {
             <PrivateImage
               key={p.id}
               storageKey={p.fileKey}
-              label={`Ảnh ${i + 1}, ${contains(garden.ring, p.at) ? 'trong ranh' : 'ngoài ranh'}, ${formatDateTime(p.takenAt)}`}
+              label={`Ảnh ${i + 1}, ${p.inside ? 'trong ranh' : 'ngoài ranh'}, ${formatDateTime(p.takenAt)}`}
             />
           ))}
         </div>
@@ -114,19 +131,42 @@ export function GardenDetail({ garden, zones, orders, today, backTo }: Props) {
       )}
 
       {garden.state === 'PENDING_REVIEW' && (
+        <section className="facts">
+          <fieldset className="crops">
+            <legend>Địa hình khó?</legend>
+            {[true, false].map((value) => (
+              <label key={String(value)} className="pill">
+                <input type="radio" name="terrain" checked={difficult === value} onChange={() => setPickedTerrain(value)} />
+                {value ? 'Có' : 'Không'}
+                {value === garden.difficultTerrain && <span>khách khai</span>}
+              </label>
+            ))}
+          </fieldset>
+          <p className="note note-after" data-tone={terrainFixed ? 'warn' : undefined}>
+            {terrainFixed
+              ? `Bạn đang sửa lời khách khai thành ${terrainText(difficult)}. Khi duyệt, tiền tính ${difficult ? 'có' : 'không có'} phụ phí địa hình.`
+              : 'So với ảnh và bản đồ. Khách khai sai thì chọn lại trước khi duyệt, không cần từ chối vườn.'}
+          </p>
+        </section>
+      )}
+
+      {garden.state === 'PENDING_REVIEW' && (
         <Decision
           sticky
-          approveLabel="Duyệt vườn"
+          approveLabel={terrainFixed ? `Sửa thành ${difficult ? 'Có' : 'Không'} và duyệt` : 'Duyệt vườn'}
           rejectLabel="Từ chối"
           blockers={gardenBlockers(garden, zones, params, today)}
-          onApprove={async () => {
-            await reviewGarden(garden.id, null);
-            setDone(`Đã duyệt ${garden.name}. Khách tạo hợp đồng được rồi.`);
-          }}
-          onReject={async (reason) => {
-            await reviewGarden(garden.id, reason);
-            setDone(`Đã từ chối ${garden.name}.`);
-          }}
+          onApprove={() =>
+            review(
+              {
+                decision: 'APPROVED',
+                confirmedDifficultTerrain: difficult,
+                reason: terrainFixed ? `Sửa địa hình: khách khai ${terrainText(garden.difficultTerrain)}, quản lý chốt ${terrainText(difficult)}.` : null,
+              },
+              `Đã duyệt ${garden.name}${terrainFixed ? `, chốt ${terrainText(difficult)}` : ''}. Khách tạo hợp đồng được rồi.`,
+            )
+          }
+          onReject={(reason) => review({ decision: 'REJECTED', reason }, `Đã từ chối ${garden.name}.`)}
         />
       )}
       <p className="done" role="status">
