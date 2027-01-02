@@ -26,6 +26,7 @@ export const NAV: NavBlock[] = [
     ],
   },
   { to: '/hop-dong', label: 'Quản lý hợp đồng' },
+  { to: '/vi-san', label: 'Ví sàn & Rút tiền' },
   { to: '/khu-vuc-bay', label: 'Quản lý khu vực bay' },
   { to: '/gia-va-quy-dinh', label: 'Giá và quy định' },
 ];

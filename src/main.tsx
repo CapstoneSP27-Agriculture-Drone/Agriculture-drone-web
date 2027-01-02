@@ -21,6 +21,7 @@ import { SettingsPage } from './settings/SettingsPage';
 import { AccountPage } from './users/AccountPage';
 import { ProfilePage } from './users/ProfilePage';
 import { UserPage } from './users/UserPage';
+import { WalletPage } from './wallet/WalletPage';
 import { ZonePage } from './zones/ZonePage';
 
 const KycPage = lazy(() => import('./kyc/KycPage').then((m) => ({ default: m.KycPage })));
@@ -45,6 +46,7 @@ const router = createBrowserRouter([
       { path: '/phi-cong/:partnerId?', element: <PartnerPage /> },
       { path: '/phi-cong/drone/:droneId?', element: <DronePage /> },
       { path: '/hop-dong/:orderId?', element: <OrderPage /> },
+      { path: '/vi-san', element: <WalletPage /> },
       { path: '/khu-vuc-bay/:zoneId?/:mode?', element: <ZonePage /> },
       { path: '/gia-va-quy-dinh', element: <SettingsPage /> },
       { path: '*', element: <NotFound /> },
